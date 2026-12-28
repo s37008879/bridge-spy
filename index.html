@@ -184,6 +184,8 @@ h1{font-size:clamp(28px,10.8vw,44px)}
 #cf{display:flex;gap:8px;flex:none}#cf input{flex:1;min-width:0;margin:0}#cf .go{flex:none;width:auto;padding:4px 18px}
 .toast{position:fixed;left:14px;right:14px;top:max(62px,calc(env(safe-area-inset-top) + 56px));z-index:6;max-width:520px;margin:0 auto;pointer-events:none}.toast .msg{max-width:100%;background:var(--paper);border-radius:14px;padding:6px 10px;box-shadow:0 6px 24px rgba(0,0,0,.4)}.toast .msg p{background:none;color:var(--ink);padding:0}.toast .msg b{color:#3d5a53}
 #cf input{font:inherit;font-size:16px;height:48px;border-radius:12px;border:2px solid var(--line);background:var(--deep);color:#fff;padding:0 12px;-webkit-user-select:text;user-select:text}
+.mate{position:relative}.zh{position:absolute;left:50%;top:2px;margin-left:12px;z-index:1;font-style:normal;font-size:11px;font-weight:900;line-height:17px;width:17px;text-align:center;border-radius:50%;background:#fff;color:#16302b;border:1.5px solid #16302b}
+@media (min-width:700px) and (orientation:landscape){.zh{left:34px;margin-left:0;top:5px}}
 </style>
 </head>
 <body>
@@ -200,9 +202,9 @@ var qrcode=(function(){var P=function(x,w){var g=236,l=17,n=x,s=O[w],t=null,r=0,
 // ┌──────────────────────────────────────────────┐
 // │  設定：想調整遊戲，改這一區就好              │
 // └──────────────────────────────────────────────┘
-const TITLE = '天橋上的工力之王', BETA = '測試版'; // 遊戲名字；測試版標示（正式版清空）
-const VERSION = 6, UPDATED = '12/28';    // 每次更新就加 1，首頁會顯示
-const NEWS = '關鍵梁、聊天室、計分';
+const TITLE = '天橋上的工力之王', BETA = ''; // 遊戲名字；測試版標示（正式版清空）
+const VERSION = 8, UPDATED = '12/28';    // 每次更新就加 1，首頁會顯示
+const NEWS = '偷鋸改成整局 1 次';
 const ROUNDS = 3;                       // 蓋幾個回合
 const LOAD = { 4: 65, 5: 70 };          // 卡車重量（kN）：4 人局、5 人局
 const MATS = {                          // 材料。t 抗拉極限、c 抗壓極限（kN）
@@ -218,9 +220,8 @@ const TIME = 20;                        // 連線模式每一步的倒數（秒�
 const SECONDS = { role: TIME, build: TIME, steel: TIME, vote: TIME };
 const PAUSE = { check: 3, reveal: 3, verdict: 3 };             // 檢查結果、投票結果、公布真相各停留幾秒
 const BUDGET = { 4: 6, 5: 7 };          // 全隊經費（元），只能拿來用技能
-const SAW = 2;                          // 內鬼整局可以偷鋸幾次
+const SAW = 1;                          // 內鬼整局可以偷鋸幾次
 const JOBS = {                          // 職業和技能卡。cost 花費、aim 要選的目標（slot 格子、who 人）
-  boss:  { job: '工地主任', card: '拍板', cost: 0, aim: 'duty', tip: '每回合的公費鋼樑補在哪一格，由你決定。大家可以給建議，但責任在你。' },
   xray:  { job: '檢測員', card: 'X 光檢查', cost: 1, aim: 'slot', tip: '選一格，偷看裡面是什麼材料。結果只有你看得到。' },
   calc:  { job: '技師',   card: '載重試算', cost: 1, aim: '',     tip: '算算看卡車現在上橋，會先斷哪一格。結果只有你看得到。' },
   watch: { job: '保全',   card: '監視',     cost: 1, aim: 'who',  tip: '選一個人，偷看他下次蓋什麼材料。大家會知道你在監視他。' },
@@ -358,9 +359,9 @@ function buzz(p) { if (navigator.vibrate) { try { navigator.vibrate(p); } catch 
 /* ---- 把規則給的畫面資料整理成 G；mine 是只有自己知道的祕密 ---- */
 function gameOf(v, mine) {
   function open(a) { return a.map(function (x) { return x.map(function (q) { return { p: q[0], r: q[1], mat: q[2], saw: q[3], seen: v.phase !== 'test' && q[2] !== undefined && (q[0] >= 0 || q[3]) ? 1 : 0 }; }); }); }
-  var g = { n: v.n, W: v.W, names: v.players.map(function (p) { return p.name; }), bots: v.players.map(function (p) { return p.bot; }), bridge: open(v.bridge), round: v.round, order: v.order, turn: v.turn, out: v.out, outs: v.outs, log: v.log, sawLog: v.sawLog, jobs: v.jobs, money: v.money, used: v.used, gone: v.gone, feed: v.feed, spy: v.spy, accuse: v.accuse, caught: v.caught, orig: v.orig && open(v.orig), cards: v.cards, right: v.right, clean: v.clean, key: v.key === undefined ? -1 : v.key };
-  // 自己偷看到的材料也標上去（seen = 2 代表只有自己知道）
-  (mine && mine.notes || []).forEach(function (n) {
+  var g = { n: v.n, W: v.W, names: v.players.map(function (p) { return p.name; }), bots: v.players.map(function (p) { return p.bot; }), bridge: open(v.bridge), round: v.round, order: v.order, turn: v.turn, out: v.out, outs: v.outs, log: v.log, sawLog: v.sawLog, jobs: v.jobs, money: v.money, used: v.used, gone: v.gone, feed: v.feed, spy: v.spy, accuse: v.accuse, caught: v.caught, orig: v.orig && open(v.orig), boss: v.boss, cards: v.cards, right: v.right, clean: v.clean, key: v.key === undefined ? -1 : v.key };
+  // 自己偷看到的材料也標上去（seen = 2 代表只有自己知道）。卡車上橋時全部公開了，不能再套用當時看到的舊資料
+  (v.phase !== 'test' && mine && mine.notes || []).forEach(function (n) {
     (n.t === 'xray' ? n.found : n.t === 'watch' ? [[n.who, n.r, n.mat, 0]] : []).forEach(function (f) {
       var q = g.bridge[n.s].filter(function (q) { return q.p === f[0] && q.r === f[1] && !q.seen; })[0];
       if (q) { q.mat = f[2]; q.saw = f[3]; q.seen = 2; }
@@ -484,12 +485,11 @@ function matIcon(m) {
 /* ---- 對話框 ---- */
 function dialog(h) { closeD(); var d = document.createElement('div'); d.className = 'dlg'; d.innerHTML = '<div class="st" role="dialog" aria-modal="true">' + h + '</div>'; document.body.appendChild(d); }
 function closeD() { var d = $('.dlg'); if (d) d.remove(); }
-var RULES = '<ol><li>輪到你時抽 3 張材料，選 1 張蓋上橋。</li><li>大家看得到<b>誰蓋了哪裡</b>，看不到用了<b>什麼材料</b>。</li><li>每回合結束會公布用了幾根生鏽樑。<b>工地主任</b>決定公費鋼樑補在哪一格，那一格原本的材料會<b>當場公開</b>。</li><li>投票選一個人停工一回合。</li><li>3 回合後指認內鬼。抓對了，他蓋的會換成鋼樑，然後卡車上橋。</li></ol><p><b>鋼樑</b>能拉能壓；<b>鋼索</b>別放在「壓」的格子；<b>生鏽樑</b>都很弱。同一格玩家最多蓋 ' + FULL + ' 根，會一起分擔。工人也有約 ' + JUNK + '% 的機率 3 張全是生鏽樑。</p>';
+var RULES = '<ol><li>輪到你時抽 3 張材料，選 1 張蓋上橋。</li><li>大家看得到<b>誰蓋了哪裡</b>，看不到用了<b>什麼材料</b>。</li><li>每回合結束會公布用了幾根生鏽樑。全隊投票決定<b>公費鋼樑</b>補在哪一格，那一格原本的材料會<b>當場公開</b>。</li><li>投票選一個人停工一回合。</li><li>3 回合後指認內鬼。抓對了，他蓋的會換成鋼樑，然後卡車上橋。</li></ol><p><b>鋼樑</b>能拉能壓；<b>鋼索</b>別放在「壓」的格子；<b>生鏽樑</b>都很弱。同一格玩家最多蓋 ' + FULL + ' 根，會一起分擔。工人也有約 ' + JUNK + '% 的機率 3 張全是生鏽樑。</p>';
 var KEYRULE = '<b>隱藏關鍵梁</b><p>受力最大的 4 格（標 ★）中，隨機 1 格是關鍵梁，只有內鬼知道是哪格。它一斷，整座橋就垮。</p><ul class="jobs"><li>先放了生鏽樑：要補 ' + RESCUE + ' 根公費鋼樑才救得回來。</li><li>先放了好材料：要再放 ' + RESCUE + ' 根生鏽樑才會壞，偷鋸也算 1 根。</li><li>最後就算抓到內鬼，關鍵梁也不會換成鋼樑。</li></ul>';
 var SCORERULE = '<b>計分</b><ul class="jobs"><li>橋撐住：每個工人 +' + SCORE.hold + '</li><li>橋垮了：內鬼 +' + SCORE.fall + '</li><li>每輪投對內鬼：那位工人 +' + SCORE.right + '</li><li>內鬼某一輪完全沒被投：內鬼 +' + SCORE.clean + '</li></ul><p>總分比工地主任（莊家）高就贏，同分不算，可以好幾個人同時贏。分數等遊戲結束才公布。</p>';
-function costOf(J) { return J.cost ? J.cost + ' 元' : '每回合'; }
-function bossLine(i) { var b = bossOf(G); return b < 0 || b === i ? '' : '<p>' + esc(G.names[b]) + ' 是工地主任（莊家），一定是工人</p>'; }
-function jobList() { return '<b>職業和技能卡</b><p>其他人隨機抽一個公開的職業，跟是不是內鬼無關。輪到你時，蓋橋前可以先用一次技能，花的是全隊的經費。</p><ul class="jobs">' + Object.keys(JOBS).filter(function (k) { return k !== 'boss'; }).map(function (k) { var j = JOBS[k]; return '<li><b>' + j.job + '</b>：' + j.card + '（' + costOf(j) + '）<br>' + j.tip + '</li>'; }).join('') + '</ul><p>內鬼一定抽得到生鏽樑，整局還能<b>偷鋸</b> ' + SAW + ' 次，把一根桿件鋸到快斷。每回合結束會公布有沒有人動手腳。</p>'; }
+function bossLine(i) { return '<p>' + (i === bossOf(G) ? '你是工地主任（莊家），大家都知道你是工人' : esc(G.names[bossOf(G)]) + ' 是工地主任（莊家），一定是工人') + '</p>'; }
+function jobList() { return '<b>職業和技能卡</b><p>每個人隨機抽一個公開的職業，跟是不是內鬼無關。輪到你時，蓋橋前可以先用一次技能，花的是全隊的經費。</p><ul class="jobs">' + Object.keys(JOBS).map(function (k) { var j = JOBS[k]; return '<li><b>' + j.job + '</b>：' + j.card + '（' + j.cost + ' 元' + '）<br>' + j.tip + '</li>'; }).join('') + '</ul><p>內鬼一定抽得到生鏽樑，還多一個專屬技能<b>偷鋸</b>：整局 ' + SAW + ' 次，把一根桿件鋸到快斷。偷鋸不花錢，也不佔用技能次數，可以跟職業技能一起用。每回合結束會公布有沒有人動手腳。</p>'; }
 function moreRules(cards) { return RULES + '<div class="note">' + KEYRULE + '</div><div class="note">' + SCORERULE + '</div>' + (cards ? '<div class="note">' + jobList() + '</div>' : ''); }
 function rules() { dialog('<h2>怎麼玩</h2><p>大家合力蓋橋，但有一個人是<b>內鬼</b>。開房間的人固定當工地主任，也就是莊家，他一定是工人。最後比積分，贏過莊家就贏。</p>' + moreRules(true) + '<button class="go" id="dc">知道了</button>'); on('#dc', closeD); }
 
@@ -545,7 +545,7 @@ function noteDialog(n) {
 // 按住才顯示的個人資料：身分、職業、筆記。浮層不擋手指，所以放開一定會關
 function peekHTML(i, mine) {
   var J = JOBS[(G.jobs || [])[i]], n = mine.notes || [];
-  return '<div class="stamp">' + (mine.spy ? '你是內鬼' : '你是工人') + '</div>' + (J ? '<p><b>' + J.job + '</b>：' + J.card + '（' + costOf(J) + '）</p>' : '') + (mine.spy ? '<p>關鍵梁是 <b>' + slotName(mine.key) + '</b>' + (G.cards ? '，偷鋸還剩 ' + mine.saws + ' 次' : '') + '</p>' : '') + (n.length ? '<ul>' + n.map(function (x) { return '<li>' + esc(noteText(x)) + '</li>'; }).join('') + '</ul>' : '');
+  return '<div class="stamp">' + (mine.spy ? '你是內鬼' : '你是工人') + '</div>' + (J ? '<p><b>' + J.job + '</b>：' + J.card + '（' + J.cost + ' 元' + '）</p>' : '') + (mine.spy ? '<p>關鍵梁是 <b>' + slotName(mine.key) + '</b>' + (G.cards ? '，偷鋸還剩 ' + mine.saws + ' 次' : '') + '</p>' : '') + (n.length ? '<ul>' + n.map(function (x) { return '<li>' + esc(noteText(x)) + '</li>'; }).join('') + '</ul>' : '');
 }
 function peekOn(b, html) {
   function close() { var d = $('.peekbox'); if (d) d.remove(); }
@@ -573,7 +573,6 @@ function hold(el, open, close) {
 //    select(格子) 選格子時, place(第幾張, 格子) 蓋下去, skill(動作) 使用技能
 function buildScreen(o) {
   var hand = o.mine().hand, J = JOBS[(G.jobs || [])[o.me]], card = -1, sel = -1, sent = false, aim = null, say = '';
-  if (J === JOBS.boss) J = null; // 工地主任沒有技能卡，他負責決定公費鋼樑
   show(o.top + '<div class="split"><div class="scene crop" id="sc"></div><div class="panel"><div id="key"></div>' + (J ? '<button class="skill" id="sk"></button>' : '') + '<div class="cards">' + hand.map(function (m, k) { return '<button class="card" data-k="' + k + '">' + matIcon(m) + '<strong>' + MATS[m].name + '</strong><span>' + MATS[m].tip + '</span></button>'; }).join('') + '</div><p id="msg" aria-live="polite"></p><div class="sp"></div><div class="dock"><button class="go" id="ok" disabled></button></div></div></div>');
   function draw() {
     if (!$('#ok') || !$('.cards')) return;
@@ -593,7 +592,7 @@ function buildScreen(o) {
   function use(a) { a.t = 'skill'; aim = null; closeD(); o.skill(a); draw(); }
   function openSkill() {
     var mine = o.mine(), why = G.used ? '這次已經用過技能了。' : G.money < J.cost ? '全隊的經費不夠了。' : '';
-    dialog('<h2>' + J.job + '：' + J.card + '</h2><p>' + J.tip + '</p><p>' + (why || '花 ' + J.cost + ' 元，全隊還剩 ' + G.money + ' 元。') + '</p><button class="go" id="du"' + (why ? ' disabled' : '') + '>使用</button>' + (mine.saws > 0 ? '<button class="ghost" id="ds">偷鋸一根桿件（還有 ' + mine.saws + ' 次，關鍵梁是 ' + slotName(mine.key) + '）</button>' : '') + '<button class="ghost" id="dc">先不用</button>');
+    dialog('<h2>' + J.job + '：' + J.card + '</h2><p>' + J.tip + '</p><p>' + (why || '花 ' + J.cost + ' 元，全隊還剩 ' + G.money + ' 元。') + '</p><button class="go" id="du"' + (why ? ' disabled' : '') + '>使用</button>' + (mine.saws > 0 ? '<button class="ghost" id="ds">專屬技能：偷鋸（不佔次數，還有 ' + mine.saws + ' 次）<br>關鍵梁是 ' + slotName(mine.key) + '</button>' : '') + '<button class="ghost" id="dc">先不用</button>');
     on('#dc', closeD); on('#ds', function () { closeD(); aim = { k: 'saw', s: -1 }; draw(); });
     on('#du', function () {
       if (J.aim === 'slot') { closeD(); aim = { k: 'job', s: -1 }; draw(); return; }
@@ -620,7 +619,7 @@ function buildScreen(o) {
   draw();
   return { draw: draw };
 }
-function jobCard(i) { var J = JOBS[(G.jobs || [])[i]]; return J ? '<div class="job"><b>你的職業：' + J.job + '</b><p><b>' + J.card + '</b>（' + costOf(J) + '）' + J.tip + '</p></div>' : ''; }
+function jobCard(i) { var J = JOBS[(G.jobs || [])[i]]; return J ? '<div class="job"><b>你的職業：' + J.job + '</b><p><b>' + J.card + '</b>（' + J.cost + ' 元' + '）' + J.tip + '</p></div>' : ''; }
 // 大家都看得到的動態
 function evText(e) {
   var me = R ? R.me : -1, nm = function (i) { return i < 0 ? '公費' : i === me ? '你' : G.names[i]; };
@@ -723,7 +722,7 @@ function resultHTML(buttons, me) {
   var P = G.names.map(function (n, i) { return pointsOf(i, T.ok); }), host = P[0].sum;
   var word = function (i) { return !i ? '莊家' : P[i].sum > host ? '贏過莊家' : P[i].sum === host ? '同分，不算贏' : '沒贏過莊家'; };
   var score = G.names.map(function (n, i) { return i; }).sort(function (a, b) { return P[b].sum - P[a].sum || a - b; }).map(function (i) {
-    return '<div class="pt' + (i && P[i].sum > host ? ' win' : '') + '">' + hat(COLORS[i]) + '<span><b>' + esc(G.names[i]) + (i === me ? '（你）' : '') + '</b>' + (i === G.spy ? '內鬼' : '工人') + ((G.jobs || [])[i] ? '・' + JOBS[G.jobs[i]].job : '') + ((G.bots || [])[i] ? '・電腦' : '') + '<br>' + (P[i].why.join('、') || '沒有得分') + '</span><strong>' + P[i].sum + ' 分<small>' + word(i) + '</small></strong></div>';
+    return '<div class="pt' + (i && P[i].sum > host ? ' win' : '') + '">' + hat(COLORS[i]) + '<span><b>' + esc(G.names[i]) + (i === me ? '（你）' : '') + '</b>' + (i === G.spy ? '內鬼' : i === bossOf(G) ? '工地主任' : '工人') + ((G.jobs || [])[i] ? '・' + JOBS[G.jobs[i]].job : '') + ((G.bots || [])[i] ? '・電腦' : '') + '<br>' + (P[i].why.join('、') || '沒有得分') + '</span><strong>' + P[i].sum + ' 分<small>' + word(i) + '</small></strong></div>';
   }).join('');
   return '<div class="panel" style="margin-top:0"><div class="stamp">' + (T.ok ? '橋撐住了' : '橋垮了') + '</div><p>內鬼是 ' + esc(G.names[G.spy]) + (G.caught ? '，最後被抓到了' : '，最後沒被抓到') + '。</p><div class="pts">' + score + '</div><div class="note"><b>' + (T.ok ? '為什麼撐住了' : '為什麼垮了') + '</b><p>' + why + '</p></div><div class="note"><b>關鍵梁是 ' + slotName(G.key) + '</b><p>' + keyStory() + '</p></div><h2>誰用了什麼</h2><ul class="pieces">' + list + '</ul><div class="note"><b>力學小教室</b><p>桁架的桿件只受拉力或壓力。上方的橫桿通常受壓，像把橋往中間擠；鋼索不耐壓，所以要放在受拉的位置。三角形不會變形，四邊形會。</p></div><div class="sp"></div>' + buttons + '</div>';
 }
@@ -789,7 +788,7 @@ function lateNote(i) { // 他監視的人比他晚蓋，結果開會前才給他
 function meeting() {
   for (var w = 0; w < G.n; w++) if (L.notes[w].length > L.told[w]) { lateNote(w); return; }
   var sel = -1, sec = TIME;
-  show(bar('第 ' + (G.round + 1) + ' 回合會議') + '<div class="split"><div class="scene crop" id="sc"></div><div class="panel"><div class="note big">這回合用了 ' + G.log[G.round] + ' 根生鏽樑</div><p>' + esc(clueText()) + stableText() + '</p><p><b>大家可以給建議，由工地主任 ' + esc(G.names[0]) + ' 決定公費鋼樑補哪一格。</b>那一格原本的材料會當場公開。<span id="t"></span></p>' + hintKey() + '<div class="sp"></div><div class="dock"><p id="msg"></p><button class="go" id="ok" disabled>補上公費鋼樑</button></div></div></div>');
+  show(bar('第 ' + (G.round + 1) + ' 回合會議') + '<div class="split"><div class="scene crop" id="sc"></div><div class="panel"><div class="note big">這回合用了 ' + G.log[G.round] + ' 根生鏽樑</div><p>' + esc(clueText()) + stableText() + '</p><p><b>一起投票：公費鋼樑要補在哪一格？</b>點票最多的那格。那一格原本的材料會當場公開。<span id="t"></span></p>' + hintKey() + '<div class="sp"></div><div class="dock"><p id="msg"></p><button class="go" id="ok" disabled>補上公費鋼樑</button></div></div></div>');
   function draw() { $('#sc').innerHTML = scene({ hint: true, sel: sel }); $('#msg').textContent = sel < 0 ? '' : '補在 ' + slotName(sel) + builders(sel); $('#ok').disabled = sel < 0; }
   $('#sc').onclick = function (e) { var s = nearest(e, $('#sc svg')); if (s < 0) return; sel = s; snd('tap'); draw(); };
   draw(); on('#menu', menu);
@@ -983,7 +982,7 @@ class RoomNet {
 // hSecret(S, i) 是第 i 位玩家自己的祕密。
 
 function hNew() { return { phase: 'lobby', step: 0, game: 0, timed: true, cards: true, players: [], chat: [], chatN: 0 }; }
-function bossOf(x) { return (x.jobs || []).indexOf('boss'); } // 工地主任（莊家）是誰
+function bossOf(x) { return x.boss; } // 工地主任（莊家）是誰，固定是房主
 function isFull(a) { return a.filter(q => q.p >= 0).length >= FULL; } // 這一格玩家還能不能蓋
 function hAny(a) { return a[Math.floor(Math.random() * a.length)]; }
 
@@ -1003,8 +1002,8 @@ function hStart(S, now) {
   S.round = 0; S.turn = 0; S.order = []; S.out = -1; S.outs = []; S.log = [];
   S.last = null; S.feed = []; S.hand = null; S.ballots = {}; S.chosen = -1; S.tie = false;
   S.accuse = -1; S.caught = false; S.orig = null;
-  // 房主固定當工地主任（莊家），大家都知道他是工人。其他職業隨機發，不重複，跟是不是內鬼無關
-  const deck = Object.keys(JOBS).filter(k => k !== 'boss'); S.jobs = ['boss'];
+  // 房主固定當工地主任（莊家），大家都知道他是工人。職業每個人都隨機發一個，不重複，跟是不是內鬼無關
+  const deck = Object.keys(JOBS); S.jobs = []; S.boss = 0;
   S.spy = 1 + Math.floor(Math.random() * (S.n - 1));
   S.key = hAny(KEYS); // 隱藏關鍵梁，只有內鬼知道
   S.right = S.players.map(() => 0); S.clean = 0; // 計分用：每個人投對幾次、內鬼有幾輪沒被投
@@ -1037,14 +1036,14 @@ function hTop(picks) {
   return { top, tied: Object.keys(tally).filter(k => tally[k] === top).map(Number) };
 }
 function hSteel(S) {
-  const r = hTop(S.picks), own = S.picks[bossOf(S)];
+  const r = hTop(S.picks);
   if (!r.top) { S.last = { t: 'nosteel' }; return; }
-  const s = own === undefined ? hAny(r.tied) : own; // 工地主任說了算；他沒選才看大家的建議
+  const s = hAny(r.tied); // 票多的補上，平手就抽籤
   // 補強時順便檢查：這一格原本的材料、有沒有被鋸過，當場公開
   const found = S.bridge[s].filter(q => q.p >= 0 || q.saw);
   found.forEach(q => { q.seen = 1; });
   S.bridge[s].push({ mat: 'steel', p: -1, r: S.round });
-  S.last = { t: 'steel', s, boss: own === undefined ? 0 : 1, found: found.map(q => [q.p, q.mat, q.saw ? 1 : 0]) };
+  S.last = { t: 'steel', s, tie: r.tied.length > 1 ? 1 : 0, found: found.map(q => [q.p, q.mat, q.saw ? 1 : 0]) };
 }
 function hCount(S) {
   const r = hTop(S.picks);
@@ -1086,7 +1085,7 @@ function hSkill(S, i, a) {
     return true;
   }
   const key = S.jobs[i], J = JOBS[key], s = a.s, who = a.who;
-  if (!J || key === 'boss' || S.used || S.money < J.cost) return false;
+  if (!J || S.used || S.money < J.cost) return false;
   if (J.aim === 'slot' && !(isSlot(s) && S.bridge[s].some(q => q.p >= 0))) return false;
   if (J.aim === 'who' && !(Number.isInteger(who) && who >= 0 && who < S.n)) return false;
   const ev = { t: 'skill', k: key, p: i }, note = n => S.notes[i].push(Object.assign({ t: key, r: S.round }, n));
@@ -1165,7 +1164,6 @@ function hTick(S, now) {
     if (S.players[i].bot && !S.done[i] && now >= S.botAt[i]) changed = botAct(S, i, now) || changed;
   }
   if (S.step !== step) return true;
-  if (S.phase === 'steel' && S.done[bossOf(S)]) return hNext(S, now); // 工地主任拍板就往下走
   if ((S.phase === 'role' || S.phase === 'steel' || S.phase === 'vote') && S.players.every((p, i) => S.done[i] || !p.on)) return hNext(S, now);
   if (S.ends && now >= S.ends) return hNext(S, now);
   return changed;
@@ -1181,7 +1179,7 @@ function hView(S, now) {
   const open = S.phase === 'test'; // 卡車上橋才公開全部材料
   Object.assign(v, {
     n: S.n, W: S.W, round: S.round, order: S.order, turn: S.turn, out: S.out, outs: S.outs, sel: S.sel, log: S.log, sawLog: S.sawLog, last: S.last, feed: S.feed,
-    jobs: S.jobs, money: S.money, used: S.used, gone: S.gone, done: Object.keys(S.done).map(Number),
+    boss: S.boss, jobs: S.jobs, money: S.money, used: S.used, gone: S.gone, done: Object.keys(S.done).map(Number),
     // 每根桿件：[誰, 哪回合, 材料, 有沒有被鋸]。沒檢查過的不給材料，公費鋼樑被鋸也不會說
     bridge: S.bridge.map(a => a.map(q => open || q.seen ? [q.p, q.r, q.mat, q.saw ? 1 : 0] : q.p < 0 ? [q.p, q.r, 'steel'] : [q.p, q.r]))
   });
@@ -1214,7 +1212,6 @@ function botKnows(S, i) { // 電腦 i 知道誰蓋過生鏽樑、在哪一格
   return k;
 }
 function botSkill(S, i) {
-  if (S.jobs[i] === 'boss') return null;
   const J = JOBS[S.jobs[i]], key = S.jobs[i], spy = i === S.spy, others = S.players.map((p, k) => k).filter(k => k !== i);
   if (spy && S.saws && S.round && Math.random() < 0.6) {
     const good = s => S.bridge[s].some(q => !isWeak(q)), c = MAIN.filter(s => S.bridge[s].length === 1 && good(s));
@@ -1379,15 +1376,17 @@ function hostBeat() {
   const S = R.S, now = Date.now(), gap = now - R.beatAt;
   let changed = false;
   R.beatAt = now;
-  if (gap > 3000) { if (S.ends) S.ends += gap; S.players.forEach(p => { p.seen += gap; }); } // 房主剛從背景回來，把停住的時間補回去
+  // 房主剛從背景回來，或房主自己斷線了：倒數先停住，等連回來再繼續（只跟電腦玩就不用停）
+  const cut = !R.links && S.players.some((p, i) => i && !p.bot);
+  if (gap > 3000 || cut) { if (S.ends) S.ends += gap; S.players.forEach(p => { p.seen += gap; }); }
   S.players.forEach((p, i) => { if (i && !p.bot && p.on && now - p.seen > 14000) { p.on = false; changed = true; } });
   if (S.phase === 'lobby') {
     const n = S.players.length;
     S.players = S.players.filter((p, i) => !i || p.bot || now - p.seen < 40000);
     if (S.players.length !== n) changed = true;
   }
-  if (hTick(S, now)) changed = true;
-  if (changed || now - R.sent > 3500) hostSend();
+  if (!cut && hTick(S, now)) changed = true;
+  if (changed || now - R.sent > (PAUSE[S.phase] ? 1000 : 3500)) hostSend(); // 只停 3 秒的畫面重送勤一點，免得有人沒看到
   netStatus(); clock();
 }
 
@@ -1532,7 +1531,7 @@ function top3(title, plain) { return '<div class="bar"><span>' + title + '</span
 function crew(state) {
   const h = R.view.players.map((p, i) => {
     const s = state(i) || {};
-    return '<div class="mate' + (s.now ? ' now' : '') + (p.on ? '' : ' off') + '">' + hat(COLORS[i]) + '<b>' + esc(nameOf(i)) + '</b><em>' + (p.on ? s.txt || (G && JOBS[(G.jobs || [])[i]] || {}).job || '' : '斷線') + '</em></div>';
+    return '<div class="mate' + (s.now ? ' now' : '') + (p.on ? '' : ' off') + '">' + (G && i === bossOf(G) ? '<i class="zh">莊</i>' : '') + hat(COLORS[i]) + '<b>' + esc(nameOf(i)) + '</b><em>' + (p.on ? s.txt || (G && JOBS[(G.jobs || [])[i]] || {}).job || '' : '斷線') + '</em></div>';
   }).join('');
   const c = $('#crew'); if (c && c.dataset.h !== h) { c.innerHTML = h; c.dataset.h = h; }
 }
@@ -1662,7 +1661,7 @@ const SCREEN = {
   steel: {
     mount(v) {
       if (v.picks[R.me] !== undefined) R.pick = v.picks[R.me];
-      show(top3('第 ' + (v.round + 1) + ' 回合會議') + '<div class="split"><div class="scene crop" id="sc"></div><div class="panel"><div class="note big">這回合用了 ' + v.log[v.round] + ' 根生鏽樑</div><p>' + esc(clueText()) + stableText() + '</p><p><b>' + (R.me === bossOf(G) ? '你是工地主任，公費鋼樑由你決定補哪一格。' : esc(v.players[bossOf(G)].name) + ' 決定公費鋼樑補哪一格，你可以點橋給建議。') + '</b>那一格原本的材料會當場公開。</p>' + hintKey() + '<div class="sp"></div>' + PEEK() + (R.me < 0 ? '' : '<div class="dock"><p id="msg" aria-live="polite"></p><button class="go" id="ok" disabled></button></div>') + '</div></div>');
+      show(top3('第 ' + (v.round + 1) + ' 回合會議') + '<div class="split"><div class="scene crop" id="sc"></div><div class="panel"><div class="note big">這回合用了 ' + v.log[v.round] + ' 根生鏽樑</div><p>' + esc(clueText()) + stableText() + '</p><p><b>公費鋼樑要補在哪一格？</b>點橋投票，票多的補上，那一格原本的材料會當場公開。</p>' + hintKey() + '<div class="sp"></div>' + PEEK() + (R.me < 0 ? '' : '<div class="dock"><p id="msg" aria-live="polite"></p><button class="go" id="ok" disabled></button></div>') + '</div></div>');
       on('#menu', roomMenu); peek(); buzz(60);
       if (R.me < 0) return;
       $('#sc').onclick = e => { const s = nearest(e, $('#sc svg')); if (s < 0) return; R.pick = s; R.lock = false; snd('tap'); send({ t: 'steel', s, ok: false }); SCREEN.steel.update(R.view); };
@@ -1678,7 +1677,7 @@ const SCREEN = {
       if (R.me < 0) return;
       $('#msg').textContent = R.pick < 0 ? '' : slotName(R.pick) + (builders(R.pick) || '，現在是空的');
       $('#ok').disabled = R.pick < 0 || R.lock;
-      $('#ok').textContent = R.pick < 0 ? '點橋上的一格' : R.me === bossOf(G) ? '決定補 ' + slotName(R.pick) : R.lock ? '已建議 ' + slotName(R.pick) + '，等工地主任決定' : '建議補 ' + slotName(R.pick);
+      $('#ok').textContent = R.pick < 0 ? '點橋上的一格' : R.lock ? '已投 ' + slotName(R.pick) + '，等其他人' : '投給 ' + slotName(R.pick);
     }
   },
   check: { // 補強那一格的檢查結果，大家一起看
