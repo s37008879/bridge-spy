@@ -184,8 +184,8 @@ var qrcode=(function(){var P=function(x,w){var g=236,l=17,n=x,s=O[w],t=null,r=0,
 // ┌──────────────────────────────────────────────┐
 // │  設定：想調整遊戲，改這一區就好              │
 // └──────────────────────────────────────────────┘
-const VERSION = 3, UPDATED = '12/28';    // 每次更新就加 1，首頁會顯示
-const NEWS = '新增職業、技能卡和全隊經費';
+const VERSION = 4, UPDATED = '12/28';    // 每次更新就加 1，首頁會顯示
+const NEWS = '新增職業、技能卡和經費，等待變短';
 const ROUNDS = 3;                       // 蓋幾個回合
 const LOAD = { 4: 65, 5: 80 };          // 卡車重量（kN）：4 人局、5 人局
 const MATS = {                          // 材料。t 抗拉極限、c 抗壓極限（kN）
@@ -489,13 +489,14 @@ function noteText(n) {
   if (n.t === 'xray') return slotName(n.s) + '：' + n.found.map(function (f) { return (f[0] < 0 ? '公費' : G.names[f[0]]) + matName([f[0], f[2], f[3]]); }).join('、');
   if (n.t === 'watch') return G.names[n.who] + '在 ' + slotName(n.s) + ' 蓋了' + MATS[n.mat].name;
   if (n.t === 'saw') return '你偷鋸了 ' + slotName(n.s);
+  if (n.t === 'weak') return slotName(n.s) + ' 本來就很弱，不用鋸';
   var f = n.s === undefined ? '' : slotName(n.s) + '（' + (n.F > 0 ? '受拉 ' : '受壓 ') + Math.abs(n.F) + ' kN）';
   return '第 ' + (n.r + 1) + ' 回合試算：' + ({ mech: '結構不穩定，卡車一上去就垮', ok: '撐得住', part: f + '會斷，但橋還撐得住', fall: f + '會先斷，然後整座橋垮掉' })[n.v];
 }
 function noteDialog(n) {
-  var head = n.t === 'xray' ? slotName(n.s) + ' 的 X 光結果' : n.t === 'watch' ? '監視結果' : n.t === 'calc' ? '載重試算結果' : '偷鋸完成';
-  var body = n.t === 'xray' ? '<ul class="found">' + n.found.map(function (f) { return foundRow([f[0], f[2], f[3]]); }).join('') + '</ul>' : n.t === 'saw' ? '<p>' + slotName(n.s) + ' 有一根桿件快斷了。這回合結束時大家會知道有人動手腳，但不知道是誰。</p>' : '<p class="say">' + esc(noteText(n)) + '</p>';
-  dialog('<h2>' + head + '</h2>' + body + (n.t === 'saw' ? '' : '<p>只有你看得到。要說實話還是說謊，由你決定。</p>') + '<button class="go" id="dc">知道了</button>');
+  var head = n.t === 'xray' ? slotName(n.s) + ' 的 X 光結果' : n.t === 'watch' ? '監視結果' : n.t === 'calc' ? '載重試算結果' : n.t === 'weak' ? '這格不用鋸' : '偷鋸完成';
+  var body = n.t === 'weak' ? '<p>' + slotName(n.s) + ' 的桿件本來就很弱了，可以換一格。這次沒有扣次數。</p>' : n.t === 'xray' ? '<ul class="found">' + n.found.map(function (f) { return foundRow([f[0], f[2], f[3]]); }).join('') + '</ul>' : n.t === 'saw' ? '<p>' + slotName(n.s) + ' 有一根桿件快斷了。這回合結束時大家會知道有人動手腳，但不知道是誰。</p>' : '<p class="say">' + esc(noteText(n)) + '</p>';
+  dialog('<h2>' + head + '</h2>' + body + (n.t === 'saw' || n.t === 'weak' ? '' : '<p>只有你看得到。要說實話還是說謊，由你決定。</p>') + '<button class="go" id="dc">知道了</button>');
   on('#dc', closeD); snd('turn');
 }
 // 按住才顯示的個人資料：身分、職業、筆記。浮層不擋手指，所以放開一定會關
@@ -1000,9 +1001,9 @@ function hLater(x, who) { return x.round < ROUNDS - 1 || x.order.indexOf(who, x.
 /* ---- 技能卡 ---- */
 function hSkill(S, i, a) {
   if (a.k === 'saw') { // 內鬼的祕密動作：不會出現在動態裡
-    if (i !== S.spy || S.saws < 1 || !isSlot(a.s)) return false;
+    if (i !== S.spy || S.saws < 1 || !isSlot(a.s) || !S.bridge[a.s].length) return false;
     const q = S.bridge[a.s].filter(x => !x.saw && x.mat !== 'rust').pop();
-    if (!q) return false;
+    if (!q) { S.notes[i].push({ t: 'weak', s: a.s, r: S.round }); return true; } // 本來就很弱：告訴他，不扣次數
     q.saw = 1; q.seen = 0; S.saws--; S.sawed++;
     S.notes[i].push({ t: 'saw', s: a.s, r: S.round });
     return true;
