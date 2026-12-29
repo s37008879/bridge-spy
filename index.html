@@ -193,6 +193,11 @@ h1{font-size:clamp(28px,10.8vw,44px)}
 .lang{display:flex;gap:6px;align-self:flex-end}.lang button{min-height:38px;padding:4px 14px;font-size:14px;background:none;border:2px solid var(--line);color:var(--mint)}.lang button.on{background:var(--paper);color:var(--ink);border-color:var(--paper)}
 html[lang=en] h1{font-size:clamp(26px,8.4vw,40px);white-space:normal}
 .row>#tm,.row>#cd,.row>#hi{min-height:44px;padding:4px 4px;font-size:14px;white-space:nowrap}
+.spec{width:100%;max-width:420px;background:var(--paper);color:var(--ink);border-radius:14px;padding:10px 14px;text-align:left}.spec b{color:var(--ink);font-size:17px}.spec table{width:100%;border-collapse:collapse;margin-top:4px;font-size:14px}.spec th,.spec td{padding:3px 2px;text-align:center;font-variant-numeric:tabular-nums}.spec th{font-size:13px;font-weight:700}.spec td{font-weight:700}.spec th:first-child,.spec td:first-child{text-align:left;font-weight:500}.spec tr+tr{border-top:1px solid #d9cfb4}
+.tb{width:100%;border-collapse:collapse;margin:8px 0;font-size:15px;font-variant-numeric:tabular-nums}.tb th{font-size:13px;color:var(--mint);font-weight:500;text-align:left}.tb td,.tb th{padding:6px 4px;border-bottom:1px solid var(--line)}.tb .bad td{color:#ffb37a;font-weight:700}
+.dlg.wide>div{max-width:680px}.calc{padding-left:20px;margin:8px 0 0;font-size:15px;line-height:1.7;color:#dcebe3}.calc li{margin-top:10px}.calc b{color:#fff}.calc small{color:var(--mint)}.fbd{display:block;width:100%;max-width:300px;margin:8px auto}.dlg .scene{margin:10px 0 4px}
+#rp{margin-top:8px}
+.pass .role{min-height:170px}
 </style>
 </head>
 <body>
@@ -211,32 +216,35 @@ var qrcode=(function(){var P=function(x,w){var g=236,l=17,n=x,s=O[w],t=null,r=0,
 // └──────────────────────────────────────────────┘
 let TITLE = '天橋上的工力之王';
 const BETA = ''; // 遊戲名字；測試版標示（正式版清空）
-const VERSION = 11, UPDATED = '12/29';    // 每次更新就加 1，首頁會顯示
-let NEWS = '零力桿、英文、聊天彈幕';
+const VERSION = 12, UPDATED = '12/29';    // 每次更新就加 1，首頁會顯示
+let NEWS = '計算報告、技能整局一次';
 const ROUNDS = 3;                       // 蓋幾個回合
 const LOAD = { 4: 65, 5: 70 };          // 卡車重量（kN）：4 人局、5 人局
 const MATS = {                          // 材料。t 抗拉極限、c 抗壓極限（kN）
-  steel: { name: '鋼樑',   t: 70, c: 70, tip: '能拉也能壓' },
-  cable: { name: '鋼索',   t: 70, c: 30, tip: '只能受拉，別放在受壓的格子' },
-  rust:  { name: '生鏽樑', t: 20, c: 20, tip: '拉壓都很弱' }
+  steel: { name: '鋼樑',   t: 70, c: 70, tip: '拉 70 壓 70' },
+  cable: { name: '鋼索',   t: 70, c: 30, tip: '拉 70 壓 30' },
+  rust:  { name: '生鏽樑', t: 20, c: 20, tip: '拉 20 壓 20' }
 };
 const CHANCE = { steel: 42, cable: 28, rust: 30 };             // 抽到每種材料的機率（%）
 const JUNK = 15;                        // 工人 3 張全是生鏽樑的機率（%）
+const START = { 4: [5, 7, 8], 5: [5, 7, 8] }; // 開局就蓋好的格子（公費鋼樑）。5 = CG、7 = CF、8 = CH
+const LAST_STEEL = 2;                   // 最後一回合的公費鋼樑一次補幾根
 const FULL = 3;                         // 同一格玩家最多蓋幾根（公費鋼樑不算）
 const RESCUE = 2;                       // 關鍵梁：壞了要補幾根公費鋼樑、好的要放幾根生鏽樑才會壞
 const TIME = 20;                        // 連線模式每一步的倒數（秒），全部一樣
 const SECONDS = { role: TIME, build: TIME, steel: TIME, vote: TIME };
+const CHECK_MORE = { good: 1, bad: 3 };   // 檢查公費鋼樑那一格時多停幾秒：查到正常材料、查到生鏽或被鋸過
 const PAUSE = { check: 3, reveal: 3, verdict: 3 };             // 檢查結果、投票結果、公布真相各停留幾秒
-const BUDGET = { 4: 6, 5: 7 };          // 全隊經費（元），只能拿來用技能
 const SAW = 1;                          // 內鬼整局可以偷鋸幾次
-const JOBS = {                          // 職業和技能卡。cost 花費、aim 要選的目標（slot 格子、who 人）
-  xray:  { job: '檢測員', card: 'X 光檢查', cost: 1, aim: 'slot', tip: '選一格，偷看裡面是什麼材料。結果只有你看得到。' },
-  calc:  { job: '技師',   card: '載重試算', cost: 1, aim: '',     tip: '算算看卡車現在上橋，會先斷哪一格。結果只有你看得到。' },
-  watch: { job: '保全',   card: '監視',     cost: 1, aim: 'who',  tip: '選一個人，偷看他下次蓋什麼材料。大家會知道你在監視他。' },
-  order: { job: '採購',   card: '指定進料', cost: 2, aim: 'who',  tip: '選一個人，他下次只抽得到鋼樑。' },
-  extra: { job: '調度員', card: '加班',     cost: 2, aim: 'who',  tip: '選一個人（可以是自己），他這回合可以多蓋一根。' }
+const JOBS = {                          // 職業和技能卡。aim 要選的目標（slot 格子、who 人）
+  xray:  { job: '檢測員', card: 'X 光檢查', aim: 'slot', tip: '選一格，偷看裡面是什麼材料。結果只有你看得到。' },
+  calc:  { job: '技師',   card: '載重試算', aim: '',     tip: '算算看卡車現在上橋，會先斷哪一格。結果只有你看得到。' },
+  watch: { job: '保全',   card: '監視',     aim: 'who',  tip: '選一個人，偷看他下次蓋什麼材料。大家會知道你在監視他。' },
+  order: { job: '採購',   card: '指定進料', aim: 'who',  tip: '選一個人，他下次只抽得到鋼樑。' },
+  extra: { job: '調度員', card: '加班',     aim: 'who',  tip: '選一個人（可以是自己），他這回合可以多蓋一根。' }
 };
-const SCORE = { hold: 1, fall: 3, right: 1, clean: 1 }; // 計分：橋撐住每個工人、橋垮了內鬼、每輪投對內鬼、內鬼一輪沒被投
+const SAFE = 1.1;                       // 安全獎：橋撐住而且安全係數達到這個值，工地主任加分
+const SCORE = { hold: 1, fall: 3, right: 1, clean: 1, safe: 1 }; // 計分：橋撐住每個工人、橋垮了內鬼、每輪投對內鬼、內鬼一輪沒被投
 const QUICK = [ // 聊天室的快速訊息：中文、英文
   ['我三張都是生鏽樑', 'All 3 of mine were rusty'], ['我放的是好材料', 'I used good material'], ['先補 ★ 的格子', 'Fix the ★ slots first'],
   ['這格很可疑', 'That slot is suspicious'], ['不是我', 'Not me'], ['相信我', 'Trust me']
@@ -254,8 +262,8 @@ const BROKERS = window.BS_BROKERS || [
 let LANG = 'zh';
 function tr(zh, en) { return LANG === 'en' ? en : zh; }
 const EN = { // 材料、職業的英文；[名字, 說明]
-  title: 'The Statics King on the Skywalk', news: 'zero-force members, English, chat fly-by',
-  steel: ['Steel beam', 'Good in tension and compression'], cable: ['Cable', 'Only good in tension'], rust: ['Rusty beam', 'Weak both ways'],
+  title: 'The Statics King on the Skywalk', news: 'calculation report, one skill use per game',
+  steel: ['Steel beam', 'T 70  C 70'], cable: ['Cable', 'T 70  C 30'], rust: ['Rusty beam', 'T 20  C 20'],
   xray: ['Inspector', 'X-ray', 'Pick a slot and see what it is made of. Only you see the result.'],
   calc: ['Engineer', 'Load check', 'See which slot would break first if the truck crossed now. Only you see the result.'],
   watch: ['Guard', 'Watch', 'Pick a player and see the next material they build with. Everyone knows you are watching them.'],
@@ -335,26 +343,27 @@ function isStable(counts){ return solve(counts, 2*P, 1)!==null; }
 
 // 卡車從左開到右，回傳每一步的狀態。key = 關鍵梁是哪一格，它一斷橋就垮
 function runTest(bridge, W, key){
-  var counts=countsOf(bridge), frames=[], breaks=[], steps=runTest.steps||160;
-  if(!isStable(counts)) return {ok:false, mech:true, frames:[{x:1.6,F:null,c:counts.slice()}], breaks:[], x:1.6, m:4+counts.slice(0,REAL).filter(Boolean).length};
+  var counts=countsOf(bridge), frames=[], breaks=[], top=0, steps=runTest.steps||160;
+  if(!isStable(counts)) return {ok:false, mech:true, frames:[{x:1.6,F:null,c:counts.slice()}], breaks:[], x:1.6, sf:0, m:4+counts.slice(0,REAL).filter(Boolean).length};
   for(var i=0;i<=steps;i++){
     var x=4*P*i/steps, F;
     for(;;){
       F=solve(counts,x,W);
-      if(!F) return {ok:false, frames:frames, breaks:breaks, x:x};
+      if(!F) return {ok:false, frames:frames, breaks:breaks, x:x, sf:1/top};
       var worst=-1, wr=1;
       for(var s=0;s<F.length;s++){ if(!counts[s]||Math.abs(F[s])<0.5) continue;
         var cap=capacity(bridge[s],F[s],s===key), r=cap?Math.abs(F[s])/cap:99+Math.abs(F[s]);
+        if(r>top) top=r; // 1/top 就是整座橋的安全係數
         if(r>wr){wr=r;worst=s;} }
       if(worst<0) break;
       frames.push({x:x,F:F,c:counts.slice(),brk:worst});
       breaks.push({slot:worst,F:F[worst],x:x,cap:capacity(bridge[worst],F[worst],worst===key)});
-      if(worst===key) return {ok:false, key:true, frames:frames, breaks:breaks, x:x};
+      if(worst===key) return {ok:false, key:true, frames:frames, breaks:breaks, x:x, sf:1/top};
       counts[worst]=0;
     }
     frames.push({x:x,F:F,c:counts.slice()});
   }
-  return {ok:true, frames:frames, breaks:breaks, x:4*P};
+  return {ok:true, frames:frames, breaks:breaks, x:4*P, sf:1/top};
 }
 // 提示用：整座橋都蓋好時，每一格在卡車通過期間是受拉、受壓或兩者都有
 var HINT=(function(){
@@ -395,7 +404,7 @@ function buzz(p) { if (navigator.vibrate) { try { navigator.vibrate(p); } catch 
 /* ---- 把規則給的畫面資料整理成 G；mine 是只有自己知道的祕密 ---- */
 function gameOf(v, mine) {
   function open(a) { return a.map(function (x) { return x.map(function (q) { return { p: q[0], r: q[1], mat: q[2], saw: q[3], seen: v.phase !== 'test' && q[2] !== undefined && (q[0] >= 0 || q[3]) ? 1 : 0 }; }); }); }
-  var g = { n: v.n, W: v.W, names: v.players.map(pname), bots: v.players.map(function (p) { return p.bot; }), bridge: open(v.bridge), round: v.round, order: v.order, turn: v.turn, out: v.out, outs: v.outs, log: v.log, sawLog: v.sawLog, jobs: v.jobs, money: v.money, used: v.used, feed: v.feed, spy: v.spy, accuse: v.accuse, caught: v.caught, orig: v.orig && open(v.orig), boss: v.boss, hints: v.hints, cards: v.cards, right: v.right, clean: v.clean, key: v.key === undefined ? -1 : v.key };
+  var g = { n: v.n, W: v.W, names: v.players.map(pname), bots: v.players.map(function (p) { return p.bot; }), bridge: open(v.bridge), round: v.round, order: v.order, turn: v.turn, out: v.out, outs: v.outs, log: v.log, sawLog: v.sawLog, jobs: v.jobs, used: v.used, feed: v.feed, spy: v.spy, accuse: v.accuse, caught: v.caught, orig: v.orig && open(v.orig), boss: v.boss, hints: v.hints, cards: v.cards, right: v.right, clean: v.clean, key: v.key === undefined ? -1 : v.key };
   // 自己偷看到的材料也標上去（seen = 2 代表只有自己知道）。卡車上橋時全部公開了，不能再套用當時看到的舊資料
   (v.phase !== 'test' && mine && mine.notes || []).forEach(function (n) {
     (n.t === 'xray' ? n.found : n.t === 'watch' ? [[n.who, n.r, n.mat, 0]] : []).forEach(function (f) {
@@ -443,6 +452,8 @@ function tag(x, y, kind, star) {
   if (kind === 'both') return box(x - 15, 15, false, tr('拉', 'T')) + box(x, 15, true, tr('壓', 'C'));
   var w = star ? 27 : 15; return box(x - w / 2, w, kind === 'c', (kind === 'c' ? tr('壓', 'C') : tr('拉', 'T')) + (star ? '★' : ''));
 }
+// 計算報告用：拉或壓，後面接數字
+function numTag(x, y, f) { var d = f < 0, z = Math.abs(f) < 0.5; return '<rect x="' + (x - 18) + '" y="' + (y - 7.5) + '" width="36" height="15" rx="4" fill="' + (d && !z ? '#16302b' : '#fff') + '" stroke="' + (d && !z ? '#fff' : '#16302b') + '" stroke-width="1.2"/><text x="' + x + '" y="' + (y + 3.8) + '" font-size="10" font-weight="900" fill="' + (d && !z ? '#fff' : '#16302b') + '" text-anchor="middle">' + (z ? '0' : (d ? tr('壓 ', 'C ') : tr('拉 ', 'T ')) + Math.abs(f).toFixed(0)) + '</text>'; }
 // 越吃力越深，超過八成五變橘色
 function shade(r) { if (r >= 0.85) return '#ff7a1a'; var k = r / 0.85; return 'rgb(' + [255 - 175 * k, 255 - 135 * k, 255 - 150 * k].map(Math.round).join() + ')'; }
 function truck(x, y, rot) { return '<g transform="translate(' + x.toFixed(1) + ' ' + y.toFixed(1) + ') rotate(' + (rot || 0) + ')"><rect x="-23" y="-25" width="29" height="18" rx="2" fill="#ff7a1a"/><path d="M8-21h8l6 8v6H8z" fill="#16302b"/><path d="M11-18h4l4 5h-8z" fill="#cfe6dc"/><rect x="-23" y="-8" width="45" height="4" fill="#16302b"/><circle cx="-14" cy="-4" r="4.5" fill="#222"/><circle cx="14" cy="-4" r="4.5" fill="#222"/><text x="-8.5" y="-12" font-size="9" font-weight="900" text-anchor="middle" fill="#2a1200">' + (G ? G.W : '') + '</text></g>'; }
@@ -478,6 +489,7 @@ function scene(o) {
   SLOTS.forEach(function (m, i) {
     var a = p[m[0]], c = p[m[1]], at = function (t) { return [a[0] + (c[0] - a[0]) * t, a[1] + (c[1] - a[1]) * t]; }, mid = i < 7 || i >= REAL, h = at(mid ? 0.5 : 0.3), f = o.stress && o.stress.F && o.stress.c[i] ? o.stress.F[i] : 0;
     if (o.hint) s += tag(h[0], h[1], G.hints ? HINT[i] : '', KEYS.indexOf(i) >= 0);
+    else if (o.nums && o.stress.c[i] && i < REAL) s += numTag(h[0], h[1], f);
     else if (!o.pos && Math.abs(f) >= 1) s += tag(h[0], h[1], f > 0 ? 't' : 'c');
     var weak = !o.stress && (b[i] || []).filter(function (q) { return q.seen && (q.mat === 'rust' || q.saw); })[0];
     if (weak) { // 已經知道的弱點：鏽、鋸。虛線框代表只有自己知道
@@ -485,7 +497,7 @@ function scene(o) {
       s += '<circle cx="' + g[0].toFixed(1) + '" cy="' + g[1].toFixed(1) + '" r="8.5" fill="#8a3a14" stroke="#fff" stroke-width="1.8"' + (weak.seen === 2 ? ' stroke-dasharray="3 2.2"' : '') + '/><text x="' + g[0].toFixed(1) + '" y="' + (g[1] + 3.9).toFixed(1) + '" font-size="10.5" font-weight="900" fill="#fff" text-anchor="middle">' + (weak.saw ? tr('鋸', 'S') : tr('鏽', 'R')) + '</text>';
     }
   });
-  if (o.stress && !o.pos && G && G.key >= 0) { // 卡車上橋時才公開哪一格是關鍵梁
+  if (o.stress && !o.pos && !o.nums && G && G.key >= 0) { // 卡車上橋時才公開哪一格是關鍵梁
     var km = SLOTS[G.key], kx = (p[km[0]][0] + (p[km[1]][0] - p[km[0]][0]) * 0.78).toFixed(1), ky = p[km[0]][1] + (p[km[1]][1] - p[km[0]][1]) * 0.78;
     s += '<circle cx="' + kx + '" cy="' + ky.toFixed(1) + '" r="9" fill="#fff" stroke="#16302b" stroke-width="2"/><text x="' + kx + '" y="' + (ky + 4).toFixed(1) + tr('" font-size="11" font-weight="900" fill="#16302b" text-anchor="middle">關</text>', '" font-size="11" font-weight="900" fill="#16302b" text-anchor="middle">K</text>');
   }
@@ -522,12 +534,12 @@ function matIcon(m) {
 /* ---- 對話框 ---- */
 function dialog(h) { closeD(); var d = document.createElement('div'); d.className = 'dlg'; d.innerHTML = '<div class="st" role="dialog" aria-modal="true">' + h + '</div>'; document.body.appendChild(d); }
 function closeD() { var d = $('.dlg'); if (d) d.remove(); }
-function RULES() { return tr('<ol><li>輪到你時抽 3 張材料，選 1 張蓋上橋。</li><li>大家看得到<b>誰蓋了哪裡</b>，看不到用了<b>什麼材料</b>。</li><li>每回合結束會公布用了幾根生鏽樑。全隊投票決定<b>公費鋼樑</b>補在哪一格，那一格原本的材料會<b>當場公開</b>。</li><li>投票選一個人停工一回合。</li><li>3 回合後指認內鬼。抓對了，他蓋的會換成鋼樑，然後卡車上橋。</li></ol><p><b>鋼樑</b>能拉能壓；<b>鋼索</b>別放在「壓」的格子；<b>生鏽樑</b>都很弱。同一格玩家最多蓋 ', '<ol><li>On your turn, draw 3 materials and build 1 of them on the bridge.</li><li>Everyone sees <b>who built where</b>, but not <b>what material</b> it was.</li><li>After each round you learn how many rusty beams were used. The team votes on where to add one free <b>team steel</b>, and everything already in that slot is <b>shown to everyone</b>.</li><li>Vote for one player to sit out the next round.</li><li>After 3 rounds, vote for the saboteur. If you are right, their beams are swapped for steel. Then the truck crosses.</li></ol><p><b>Steel beams</b> take tension and compression. <b>Cables</b> only take tension. <b>Rusty beams</b> are weak both ways. Players can build up to ') + FULL + tr(' 根，會一起分擔。工人也有約 ', ' beams in one slot, and those share the load. Even a worker has about a ') + JUNK + tr('% 的機率 3 張全是生鏽樑。</p><p>橋上有 4 根<b>零力桿</b>，受力是 0，蓋了等於白蓋。遊戲不會告訴你是哪 4 根，請自己找出來。</p>', '% chance of drawing 3 rusty beams.</p><p>The bridge has 4 <b>zero-force members</b>. They carry no load, so building there is a waste. The game will not tell you which 4. Find them yourself.</p>'); }
+function RULES() { return tr('<ol><li>輪到你時抽 3 張材料，選 1 張蓋上橋。</li><li>大家看得到<b>誰蓋了哪裡</b>，看不到用了<b>什麼材料</b>。</li><li>每回合結束會公布用了幾根生鏽樑。全隊投票決定<b>公費鋼樑</b>補在哪一格，那一格原本的材料會<b>當場公開</b>。平常補 1 根，最後一回合補 2 根。</li><li>投票選一個人停工一回合。</li><li>3 回合後指認內鬼。抓對了，他蓋的會換成鋼樑，然後卡車上橋。</li></ol><p><b>鋼樑</b>能拉能壓；<b>鋼索</b>只適合受拉；<b>生鏽樑</b>都很弱。同一格玩家最多蓋 ', '<ol><li>On your turn, draw 3 materials and build 1 of them on the bridge.</li><li>Everyone sees <b>who built where</b>, but not <b>what material</b> it was.</li><li>After each round you learn how many rusty beams were used. The team votes on where to add one free <b>team steel</b>, and everything already in that slot is <b>shown to everyone</b>. In the last round it adds 2 instead of 1.</li><li>Vote for one player to sit out the next round.</li><li>After 3 rounds, vote for the saboteur. If you are right, their beams are swapped for steel. Then the truck crosses.</li></ol><p><b>Steel beams</b> take tension and compression. <b>Cables</b> only take tension. <b>Rusty beams</b> are weak both ways. Players can build up to ') + FULL + tr(' 根，會一起分擔。工人也有約 ', ' beams in one slot, and those share the load. Even a worker has about a ') + JUNK + tr('% 的機率 3 張全是生鏽樑。</p><p>橋上有 4 根<b>零力桿</b>，受力是 0，蓋了等於白蓋。遊戲不會告訴你是哪 4 根，請自己找出來。</p>', '% chance of drawing 3 rusty beams.</p><p>The bridge has 4 <b>zero-force members</b>. They carry no load, so building there is a waste. The game will not tell you which 4. Find them yourself.</p>'); }
 function KEYRULE() { return tr('<b>隱藏關鍵梁</b><p>受力最大的 4 格（標 ★）中，隨機 1 格是關鍵梁，只有內鬼知道是哪格。它一斷，整座橋就垮。</p><ul class="jobs"><li>先放了生鏽樑：要補 ', '<b>The hidden key beam</b><p>One of the 4 most loaded slots (marked ★) is the key beam, picked at random. Only the saboteur knows which. If it breaks, the whole bridge falls.</p><ul class="jobs"><li>First beam there is rusty: it takes ') + RESCUE + tr(' 根公費鋼樑才救得回來。</li><li>先放了好材料：要再放 ', ' team steels to save it.</li><li>First beam there is good: it takes ') + RESCUE + tr(' 根生鏽樑才會壞，偷鋸也算 1 根。</li><li>最後就算抓到內鬼，關鍵梁也不會換成鋼樑。</li></ul>', ' more rusty beams to ruin it. A sawn beam counts as 1.</li><li>Even if you catch the saboteur, the key beam is not swapped for steel.</li></ul>'); }
-function SCORERULE() { return tr('<b>計分</b><ul class="jobs"><li>橋撐住：每個工人 +', '<b>Scoring</b><ul class="jobs"><li>Bridge holds: every worker +') + SCORE.hold + tr('</li><li>橋垮了：內鬼 +', '</li><li>Bridge falls: saboteur +') + SCORE.fall + tr('</li><li>每輪投對內鬼：那位工人 +', '</li><li>Each round you vote for the saboteur: you +') + SCORE.right + tr('</li><li>內鬼某一輪完全沒被投：內鬼 +', '</li><li>Each round nobody votes for the saboteur: saboteur +') + SCORE.clean + tr('</li></ul><p>總分要<b>高於</b>工地主任（莊家）才算贏，<b>同分算莊家贏</b>。可以好幾個人同時贏。分數等遊戲結束才公布。</p>', '</li></ul><p>You win only if your total is <b>higher</b> than the site manager\'s (the host). <b>A tie counts as a win for the host.</b> Several players can win at once. Scores are shown only at the end.</p>'); }
+function SCORERULE() { return tr('<b>計分</b><ul class="jobs"><li>橋撐住：每個工人 +', '<b>Scoring</b><ul class="jobs"><li>Bridge holds: every worker +') + SCORE.hold + tr('</li><li><b>安全獎</b>：橋撐住，而且整座橋的安全係數達到 ', '</li><li><b>Safety bonus</b>: the bridge holds with a safety factor of at least ') + SAFE + tr('，工地主任再 +', ': site manager +') + SCORE.safe + tr('</li><li>橋垮了：內鬼 +', '</li><li>Bridge falls: saboteur +') + SCORE.fall + tr('</li><li>每輪投對內鬼：那位工人 +', '</li><li>Each round you vote for the saboteur: you +') + SCORE.right + tr('</li><li>內鬼某一輪完全沒被投：內鬼 +', '</li><li>Each round nobody votes for the saboteur: saboteur +') + SCORE.clean + tr('</li></ul><p>總分要<b>高於</b>工地主任（莊家）才算贏，<b>同分算莊家贏</b>。可以好幾個人同時贏。分數等遊戲結束才公布。</p>', '</li></ul><p>You win only if your total is <b>higher</b> than the site manager\'s (the host). <b>A tie counts as a win for the host.</b> Several players can win at once. Scores are shown only at the end.</p>'); }
 function bossLine(i) { return '<p>' + (i === bossOf(G) ? tr('你是工地主任（莊家），大家都知道你是工人', 'You are the site manager (the host). Everyone knows you are a worker') : esc(G.names[bossOf(G)]) + tr(' 是工地主任（莊家），一定是工人', ' is the site manager (the host) and is always a worker')) + '</p>'; }
-function jobList() { return tr('<b>職業和技能卡</b><p>每個人隨機抽一個公開的職業，跟是不是內鬼無關。輪到你時，蓋橋前可以先用技能，每人每回合限一次，花的是全隊的經費。</p><ul class="jobs">', '<b>Jobs and skill cards</b><p>Everyone gets a random job that all players can see. It says nothing about who the saboteur is. On your turn you may use your skill before building, once per round. Skills are paid from the shared team budget.</p><ul class="jobs">') + Object.keys(JOBS).map(function (k) { var j = JOBS[k]; return '<li><b>' + j.job + tr('</b>：', '</b>: ') + j.card + tr('（', ' ($') + j.cost + tr(' 元', '') + tr('）<br>', ')<br>') + j.tip + '</li>'; }).join('') + tr('</ul><p>內鬼一定抽得到生鏽樑，還多一個專屬技能<b>偷鋸</b>：整局 ', '</ul><p>The saboteur always draws at least one rusty beam and also has a special skill, <b>Saw</b>: ') + SAW + tr(' 次，把一根桿件鋸到快斷。偷鋸不花錢，也不佔用技能次數，可以跟職業技能一起用。每回合結束會公布有沒有人動手腳。</p>', ' time per game, cut a beam almost through. It is free, does not use up the skill turn, and can be combined with the job skill. After each round everyone is told if something was sawn.</p>'); }
-function moreRules(cards) { return RULES() + '<div class="note">' + KEYRULE() + '</div><div class="note">' + SCORERULE() + '</div>' + (cards ? '<div class="note">' + jobList() + '</div>' : ''); }
+function jobList() { return tr('<b>職業和技能卡</b><p>每個人隨機抽一個公開的職業，跟是不是內鬼無關。輪到你時，蓋橋前可以先用技能，<b>每人整局只能用一次</b>。</p><ul class="jobs">', '<b>Jobs and skill cards</b><p>Everyone gets a random job that all players can see. It says nothing about who the saboteur is. On your turn you may use your skill before building, but <b>only once per game</b>.</p><ul class="jobs">') + Object.keys(JOBS).map(function (k) { var j = JOBS[k]; return '<li><b>' + j.job + tr('</b>：', '</b>: ') + j.card + '<br>' + j.tip + '</li>'; }).join('') + tr('</ul><p>內鬼一定抽得到生鏽樑，還多一個專屬技能<b>偷鋸</b>：整局 ', '</ul><p>The saboteur always draws at least one rusty beam and also has a special skill, <b>Saw</b>: ') + SAW + tr(' 次，把一根桿件鋸到快斷。偷鋸不佔用技能次數，可以跟職業技能一起用。每回合結束會公布有沒有人動手腳。</p>', ' time per game, cut a beam almost through. It does not use up the job skill, and both can be used on the same turn. After each round everyone is told if something was sawn.</p>'); }
+function moreRules(cards) { return specCard() + RULES() + '<div class="note">' + KEYRULE() + '</div><div class="note">' + SCORERULE() + '</div>' + (cards ? '<div class="note">' + jobList() + '</div>' : ''); }
 function rules() { dialog(tr('<h2>怎麼玩</h2><p>大家合力蓋橋，但有一個人是<b>內鬼</b>。開房間的人固定當工地主任，也就是莊家，他一定是工人。最後比總分，要<b>高於莊家</b>才算贏，<b>同分算莊家贏</b>。</p>', '<h2>How to play</h2><p>Build the bridge together, but one of you is the <b>saboteur</b>. Whoever opened the room is the site manager, called the host, and is always a worker. In the end, only a total <b>higher than the host\'s</b> wins. <b>A tie counts as a win for the host.</b></p>') + moreRules(true) + tr('<button class="go" id="dc">知道了</button>', '<button class="go" id="dc">Got it</button>')); on('#dc', closeD); }
 
 /* ---- 線索：檢查結果、每個人每回合蓋了什麼 ---- */
@@ -559,7 +571,7 @@ function clueText() { // 開會時的線索
 function matName(f) { return MATS[f[1]].name + (f[2] ? tr('（被鋸過）', ' (sawn)') : ''); }
 function foundRow(f) { var weak = f[1] === 'rust' || f[2]; return '<li class="' + (weak ? 'bad' : '') + '">' + (f[0] < 0 ? '' : hat(COLORS[f[0]])) + '<b>' + (f[0] < 0 ? tr('公費鋼樑', 'Team steel') : esc(G.names[f[0]])) + '</b><span class="flip">' + matIcon(f[1]) + '<strong>' + MATS[f[1]].name + '</strong>' + (f[2] ? tr('<em>被鋸過</em>', '<em>sawn</em>') : '') + '</span></li>'; }
 function foundHTML(s, found) { // 公開的檢查結果
-  if (!found.length) return '<p>' + slotName(s) + tr(' 原本是空的，沒有東西可以檢查。</p>', ' was empty, so there was nothing to inspect.</p>');
+  if (!found.length) return '<p>' + slotName(s) + (G.bridge[s].length > 1 ? tr(' 原本只有公費鋼樑，不用檢查。</p>', ' only had team steel, so there was nothing to inspect.</p>') : tr(' 原本是空的，沒有東西可以檢查。</p>', ' was empty, so there was nothing to inspect.</p>'));
   var bad = found.some(function (f) { return f[1] === 'rust'; }), saw = found.some(function (f) { return f[2]; });
   return '<ul class="found">' + found.map(foundRow).join('') + '</ul><p>' + (saw ? tr('有人在這裡動過手腳！這不能怪原本蓋的人。', 'Someone tampered here! That is not the builder\'s fault. ') : '') + (bad ? tr('工人 3 張都抽到生鏽樑的機率約 ', 'The chance that a worker draws 3 rusty beams is about ') + JUNK + tr('%，連續兩次約 ', '%, and twice in a row about ') + Math.round(JUNK * JUNK / 100) + tr('%。是真的沒得選，還是內鬼？', '%. Bad luck, or the saboteur? ') : saw ? '' : tr('這一格沒有問題。', 'Nothing wrong with this slot. ')) + (KEYS.indexOf(s) >= 0 && G.bridge[s][0].mat === 'rust' ? tr('<b>這格先放了生鏽樑，如果它是關鍵梁，要補滿 ', '<b>The first beam here is rusty. If this is the key beam, it takes ') + RESCUE + tr(' 根公費鋼樑才救得回來。</b>', ' team steels to save it.</b>') : '') + '</p>';
 }
@@ -581,7 +593,7 @@ function noteDialog(n) {
 // 按住才顯示的個人資料：身分、職業、筆記。浮層不擋手指，所以放開一定會關
 function peekHTML(i, mine) {
   var J = JOBS[(G.jobs || [])[i]], n = mine.notes || [];
-  return '<div class="stamp">' + (mine.spy ? tr('你是內鬼', 'You are the saboteur') : tr('你是工人', 'You are a worker')) + '</div>' + (J ? '<p><b>' + J.job + tr('</b>：', '</b>: ') + J.card + tr('（', ' ($') + J.cost + tr(' 元', '') + tr('）</p>', ')</p>') : '') + (mine.spy ? tr('<p>關鍵梁是 <b>', '<p>The key beam is <b>') + slotName(mine.key) + '</b>' + (G.cards ? tr('，偷鋸還剩 ', ', saws left: ') + mine.saws + tr(' 次', '') : '') + '</p>' : '') + (n.length ? '<ul>' + n.map(function (x) { return '<li>' + esc(noteText(x)) + '</li>'; }).join('') + '</ul>' : '');
+  return '<div class="stamp">' + (mine.spy ? tr('你是內鬼', 'You are the saboteur') : tr('你是工人', 'You are a worker')) + '</div>' + (J ? '<p><b>' + J.job + tr('</b>：', '</b>: ') + J.card + '</p>' : '') + (mine.spy ? tr('<p>關鍵梁是 <b>', '<p>The key beam is <b>') + slotName(mine.key) + '</b>' + (G.cards ? tr('，偷鋸還剩 ', ', saws left: ') + mine.saws + tr(' 次', '') : '') + '</p>' : '') + (n.length ? '<ul>' + n.map(function (x) { return '<li>' + esc(noteText(x)) + '</li>'; }).join('') + '</ul>' : '');
 }
 function peekOn(b, html) {
   function close() { var d = $('.peekbox'); if (d) d.remove(); }
@@ -615,7 +627,7 @@ function buildScreen(o) {
     $('#sc').innerHTML = scene({ hint: !aim, sel: aim ? aim.s : sel, note: noteLines() });
     $('#key').innerHTML = hintKey();
     document.querySelectorAll('.card').forEach(function (c, k) { c.classList.toggle('on', k === card && !aim); c.disabled = sent || !!aim; });
-    if (J) $('#sk').innerHTML = aim ? tr('<b>取消</b><span>先不用技能</span>', '<b>Cancel</b><span>Do not use the skill</span>') : '<b>' + J.card + '</b><span>' + (G.used ? tr('這回合用過了', 'Used this round') : tr('花 ', 'Costs $') + J.cost + tr(' 元，全隊剩 ', ', team has $') + G.money + tr(' 元', '')) + '</span>';
+    if (J) $('#sk').innerHTML = aim ? tr('<b>取消</b><span>先不用技能</span>', '<b>Cancel</b><span>Do not use the skill</span>') : '<b>' + J.card + '</b><span>' + (G.used ? tr('已經用過了', 'Already used') : tr('整局只能用一次', 'Once per game')) + '</span>';
     if (aim) {
       var what = aim.k === 'saw' ? tr('偷鋸', 'Saw') : J.card;
       $('#msg').textContent = aim.bad || (aim.s < 0 ? tr('點橋上的一格，選擇要', 'Tap a slot on the bridge to use: ') + what + tr('的地方', '') : what + ' ' + slotName(aim.s) + builders(aim.s));
@@ -627,8 +639,8 @@ function buildScreen(o) {
   }
   function use(a) { a.t = 'skill'; aim = null; closeD(); o.skill(a); draw(); }
   function openSkill() {
-    var mine = o.mine(), why = G.used ? tr('這回合已經用過技能了。', 'You have already used your skill this round.') : G.money < J.cost ? tr('全隊的經費不夠了。', 'The team budget is too low.') : '';
-    dialog('<h2>' + J.job + tr('：', ': ') + J.card + '</h2><p>' + J.tip + '</p><p>' + (why || tr('花 ', 'Costs $') + J.cost + tr(' 元，全隊還剩 ', '. Team budget: $') + G.money + tr(' 元。', '.')) + '</p><button class="go" id="du"' + (why ? ' disabled' : '') + tr('>使用</button>', '>Use it</button>') + (mine.saws > 0 ? tr('<button class="ghost" id="ds">專屬技能：偷鋸（不佔次數，還有 ', '<button class="ghost" id="ds">Special skill: Saw (free action, ') + mine.saws + tr(' 次）<br>關鍵梁是 ', ' left)<br>Key beam: ') + slotName(mine.key) + '</button>' : '') + tr('<button class="ghost" id="dc">先不用</button>', '<button class="ghost" id="dc">Not now</button>'));
+    var mine = o.mine(), why = G.used ? tr('你的技能已經用過了，整局只能用一次。', 'You have already used your skill. It works once per game.') : '';
+    dialog('<h2>' + J.job + tr('：', ': ') + J.card + '</h2><p>' + J.tip + '</p><p>' + (why || tr('整局只能用一次，用在關鍵時刻。', 'It works only once per game, so pick the right moment.')) + '</p><button class="go" id="du"' + (why ? ' disabled' : '') + tr('>使用</button>', '>Use it</button>') + (mine.saws > 0 ? tr('<button class="ghost" id="ds">專屬技能：偷鋸（不佔次數，還有 ', '<button class="ghost" id="ds">Special skill: Saw (free action, ') + mine.saws + tr(' 次）<br>關鍵梁是 ', ' left)<br>Key beam: ') + slotName(mine.key) + '</button>' : '') + tr('<button class="ghost" id="dc">先不用</button>', '<button class="ghost" id="dc">Not now</button>'));
     on('#dc', closeD); on('#ds', function () { closeD(); aim = { k: 'saw', s: -1 }; draw(); });
     on('#du', function () {
       if (J.aim === 'slot') { closeD(); aim = { k: 'job', s: -1 }; draw(); return; }
@@ -655,7 +667,7 @@ function buildScreen(o) {
   draw();
   return { draw: draw };
 }
-function jobCard(i) { var J = JOBS[(G.jobs || [])[i]]; return J ? tr('<div class="job"><b>你的職業：', '<div class="job"><b>Your job: ') + J.job + '</b><p><b>' + J.card + tr('</b>（', '</b> ($') + J.cost + tr(' 元', '') + tr('）', ') ') + J.tip + '</p></div>' : ''; }
+function jobCard(i) { var J = JOBS[(G.jobs || [])[i]]; return J ? tr('<div class="job"><b>你的職業：', '<div class="job"><b>Your job: ') + J.job + '</b><p><b>' + J.card + tr('</b>（整局一次）', '</b> (once per game) ') + J.tip + '</p></div>' : ''; }
 // 大家都看得到的動態
 function evText(e) {
   var me = R ? R.me : -1, nm = function (i) { return i < 0 ? tr('公費', 'Team steel') : i === me ? tr('你', 'You') : G.names[i]; };
@@ -673,7 +685,8 @@ function evText(e) {
   if (e.k === 'order') return a + tr('幫', ' ordered steel for ') + b + tr('訂了鋼樑', '');
   return a + tr('讓', ' gave overtime to ') + b + tr('加班一次', '');
 }
-function noteLines() { return [tr('卡車 ', 'Truck ') + G.W + ' kN'].concat(G.cards ? [tr('經費 ', 'Budget $') + G.money + tr(' 元', '')] : []); }
+function noteLines() { return [tr('卡車 ', 'Truck ') + G.W + ' kN']; }
+function twoSteel() { return G.round === ROUNDS - 1 && LAST_STEEL > 1 ? '<p><b>' + tr('最後一回合，一次補 ', 'Last round: it adds ') + LAST_STEEL + tr(' 根。', ' team steels at once.') + '</b></p>' : ''; }
 function stableText() { return isStable(countsOf(G.bridge)) ? tr('結構目前穩定，強度夠不夠還不知道。', 'The structure is stable for now. Whether it is strong enough is unknown. ') : tr('結構還不穩定，現在上橋一定垮，要補上空格圍成三角形。', 'The structure is still unstable and would fall right now. Fill the gaps to form triangles. '); }
 function builders(s) { var a = G.bridge[s].filter(function (q) { return q.p >= 0; }).map(function (q) { return G.names[q.p]; }), f0 = a.length; a = a.filter(function (x, k) { return a.indexOf(x) === k; }); var f = G.bridge[s].length - f0; return (a.length ? tr('，原本由 ', ', built by ') + a.join(tr('、', ', ')) + tr(' 蓋的', '') : '') + (f ? tr('，已有 ', ', team steel: ') + f + tr(' 根公費鋼樑', '') : ''); }
 
@@ -725,7 +738,7 @@ function collapse(T, done) {
 
 /* ---- 結果頁 ---- */
 function pointsOf(i, ok) { // 這個人的分數和理由
-  var a = i === G.spy ? [[!ok, tr('橋垮了', 'bridge fell'), SCORE.fall], [G.clean, G.clean + tr(' 輪沒被投', ' round(s) without a vote'), G.clean * SCORE.clean]] : [[ok, tr('橋撐住', 'bridge held'), SCORE.hold], [G.right[i], tr('投對 ', '') + G.right[i] + tr(' 次', ' right vote(s)'), G.right[i] * SCORE.right]];
+  var a = i === G.spy ? [[!ok, tr('橋垮了', 'bridge fell'), SCORE.fall], [G.clean, G.clean + tr(' 輪沒被投', ' round(s) without a vote'), G.clean * SCORE.clean]] : [[ok, tr('橋撐住', 'bridge held'), SCORE.hold], [i === bossOf(G) && ok && G.T.sf >= SAFE, tr('安全獎', 'safety bonus'), SCORE.safe], [G.right[i], tr('投對 ', '') + G.right[i] + tr(' 次', ' right vote(s)'), G.right[i] * SCORE.right]];
   a = a.filter(function (x) { return x[0]; });
   return { sum: a.reduce(function (s, x) { return s + x[2]; }, 0), why: a.map(function (x) { return x[1] + ' +' + x[2]; }) };
 }
@@ -763,13 +776,138 @@ function resultHTML(buttons, me) {
   var score = G.names.map(function (n, i) { return i; }).sort(function (a, b) { return P[b].sum - P[a].sum || a - b; }).map(function (i) {
     return '<div class="pt' + (i && P[i].sum > host ? ' win' : '') + '">' + hat(COLORS[i]) + '<span><b>' + esc(G.names[i]) + (i === me ? tr('（你）', ' (you)') : '') + '</b>' + (i === G.spy ? tr('內鬼', 'Saboteur') : i === bossOf(G) ? tr('工地主任', 'Site manager') : tr('工人', 'Worker')) + ((G.jobs || [])[i] ? tr('・', ' · ') + JOBS[G.jobs[i]].job : '') + ((G.bots || [])[i] ? tr('・電腦', ' · CPU') : '') + '<br>' + (P[i].why.join(tr('、', ', ')) || tr('沒有得分', 'no points')) + '</span><strong>' + P[i].sum + tr(' 分<small>', ' pts<small>') + word(i) + '</small></strong></div>';
   }).join('');
-  return '<div class="panel" style="margin-top:0"><div class="stamp">' + (T.ok ? tr('橋撐住了', 'The bridge held') : tr('橋垮了', 'The bridge fell')) + tr('</div><p>內鬼是 ', '</div><p>The saboteur was ') + esc(G.names[G.spy]) + (G.caught ? tr('，最後被抓到了', ' and was caught') : tr('，最後沒被抓到', ' and got away')) + tr('。</p><div class="pts">', '.</p><div class="pts">') + score + '</div><div class="note"><b>' + (T.ok ? tr('為什麼撐住了', 'Why it held') : tr('為什麼垮了', 'Why it fell')) + '</b><p>' + why + tr('</p></div><div class="note"><b>關鍵梁是 ', '</p></div><div class="note"><b>The key beam was ') + slotName(G.key) + '</b><p>' + keyStory() + tr('</p></div><div class="note"><b>零力桿是 ', '</p></div><div class="note"><b>The zero-force members were ') + [11, 12, 13, 14].map(slotName).join(tr('、', ', ')) + '</b><p>' + zeroStory() + tr('</p></div><h2>誰用了什麼</h2><ul class="pieces">', '</p></div><h2>Who built what</h2><ul class="pieces">') + list + tr('</ul><div class="note"><b>力學小教室</b><p>桁架的桿件只受拉力或壓力。上方的橫桿通常受壓，像把橋往中間擠；鋼索不耐壓，所以要放在受拉的位置。三角形不會變形，四邊形會。</p></div><div class="sp"></div>', '</ul><div class="note"><b>Statics corner</b><p>Truss members only carry tension or compression. The top members are usually in compression, as if the bridge were squeezed toward the middle. Cables cannot take compression, so put them where there is tension. Triangles keep their shape, squares do not.</p></div><div class="sp"></div>') + buttons + '</div>';
+  return '<div class="panel" style="margin-top:0"><div class="stamp">' + (T.ok ? tr('橋撐住了', 'The bridge held') : tr('橋垮了', 'The bridge fell')) + tr('</div><p>內鬼是 ', '</div><p>The saboteur was ') + esc(G.names[G.spy]) + (G.caught ? tr('，最後被抓到了', ' and was caught') : tr('，最後沒被抓到', ' and got away')) + tr('。</p><div class="pts">', '.</p><div class="pts">') + score + '</div><div class="note"><b>' + (T.ok ? tr('為什麼撐住了', 'Why it held') : tr('為什麼垮了', 'Why it fell')) + '</b><p>' + why + tr('</p></div><div class="note"><b>關鍵梁是 ', '</p></div><div class="note"><b>The key beam was ') + slotName(G.key) + '</b><p>' + keyStory() + '</p></div>' + reportCard() + tr('<div class="note"><b>零力桿是 ', '<div class="note"><b>The zero-force members were ') + [11, 12, 13, 14].map(slotName).join(tr('、', ', ')) + '</b><p>' + zeroStory() + tr('</p></div><h2>誰用了什麼</h2><ul class="pieces">', '</p></div><h2>Who built what</h2><ul class="pieces">') + list + tr('</ul><div class="note"><b>力學小教室</b><p>桁架的桿件只受拉力或壓力。上方的橫桿通常受壓，像把橋往中間擠；鋼索不耐壓，所以要放在受拉的位置。三角形不會變形，四邊形會。</p></div><div class="sp"></div>', '</ul><div class="note"><b>Statics corner</b><p>Truss members only carry tension or compression. The top members are usually in compression, as if the bridge were squeezed toward the middle. Cables cannot take compression, so put them where there is tension. Triangles keep their shape, squares do not.</p></div><div class="sp"></div>') + buttons + '</div>';
 }
+
+// ===== 開局的工程規格，和結束時的計算報告 =====
+// 工程規格：卡車多重、每種材料能承受多少力。W 不給就把 4 人局和 5 人局都列出來
+function specCard(W) {
+  var ton = function (w) { return w + ' kN' + tr('（約 ', ' (about ') + (w / 9.81).toFixed(1) + tr(' 公噸）', ' tonnes)'); };
+  return '<div class="spec"><b>' + (W ? tr('卡車 ', 'Truck ') + ton(W) : tr('卡車：4 人局 ', 'Truck: 4 players ') + LOAD[4] + ' kN' + tr('，5 人局 ', ', 5 players ') + LOAD[5] + ' kN') + '</b><table><tr><th>' + tr('材料強度（kN）', 'Strength (kN)') + '</th>' +
+    Object.keys(MATS).map(function (m) { return '<th>' + MATS[m].name + '</th>'; }).join('') + '</tr>' +
+    [['t', tr('最多能拉', 'Max tension')], ['c', tr('最多能壓', 'Max compression')]].map(function (r) { return '<tr><td>' + r[1] + '</td>' + Object.keys(MATS).map(function (m) { return '<td>' + MATS[m][r[0]] + '</td>'; }).join('') + '</tr>'; }).join('') + '</table></div>';
+}
+
+var SINA = H / Math.hypot(P, H), COSA = P / Math.hypot(P, H), SPAN = 4 * P;
+function n1(v) { return (Math.abs(v) < 0.05 ? 0 : v).toFixed(1).replace('-', '−'); }
+function sub(a, b) { return a + '<sub>' + b + '</sub>'; }
+
+// 要寫進報告的桿件：先列斷掉的，再補上最吃力的，最多 3 根。每根都附上最危險那一刻的狀態
+function reportItems() {
+  var T = G.T, items = [], best = {};
+  T.breaks.forEach(function (b) { var f = T.frames.filter(function (q) { return q.brk === b.slot; })[0]; items.push({ s: b.slot, f: f, broke: true, r: Math.abs(b.F) / (b.cap || 1) }); });
+  T.frames.forEach(function (f) {
+    if (!f.F) return;
+    for (var i = 0; i < REAL; i++) {
+      if (!f.c[i]) continue;
+      var r = Math.abs(f.F[i]) / (capacity(G.bridge[i], f.F[i], i === G.key) || 1);
+      if (!best[i] || r > best[i].r) best[i] = { s: i, f: f, r: r };
+    }
+  });
+  if (items.length > 3) items = items.slice(0, 2).concat(items.slice(-1)); // 最後斷的那根一定要有
+  Object.keys(best).map(function (i) { return best[i]; }).sort(function (a, b) { return b.r - a.r; }).forEach(function (q) {
+    if (items.length < 3 && !items.some(function (z) { return z.s === q.s; })) items.push(q);
+  });
+  return items;
+}
+// 卡車重量分到橋面節點：卡車在兩個節點之間，離誰近誰就分得多
+function nodeLoads(x) { var j = Math.min(3, Math.floor(x / P)), f = x / P - j, a = [0, 0, 0, 0, 0]; a[j] = G.W * (1 - f); a[j + 1] += G.W * f; return a; }
+function memberDir(i, J) { var m = SLOTS[i], K = m[0] === J ? m[1] : m[0], dx = NODES[K][0] - NODES[J][0], dy = NODES[K][1] - NODES[J][1]; return { x: Math.sign(dx) * (dy ? COSA : 1), y: Math.sign(dy) * (dx ? SINA : 1), dx: Math.sign(dx), dy: Math.sign(dy), diag: !!(dx && dy) }; }
+// 節點法：挑未知桿件比較單純的那一端，寫平衡方程式
+function jointFor(s, f) {
+  var m = SLOTS[s], flat = NODES[m[0]][1] === NODES[m[1]][1], ax = flat ? 'x' : 'y', pick = null;
+  m.forEach(function (J) {
+    var o = [];
+    for (var i = 0; i < REAL; i++) if (i !== s && f.c[i] && SLOTS[i].indexOf(J) >= 0) { var d = memberDir(i, J); if (d[ax]) o.push({ i: i, d: d, F: f.F[i] }); }
+    if (!pick || o.length < pick.o.length) pick = { J: J, o: o, ax: ax, me: memberDir(s, J) };
+  });
+  return pick;
+}
+function jointSVG(q, s, f, R, load) { // 節點的自由體圖：箭頭離開節點是受拉，指向節點是受壓
+  var cx = 130, cy = 92, h = '', J = q.J;
+  function arrow(ux, uy, away, col, txt, wide) {
+    var L = Math.hypot(ux, uy), x = ux / L, y = -uy / L, a = away ? 16 : 58, b = away ? 58 : 16, x1 = cx + x * a, y1 = cy + y * a, x2 = cx + x * b, y2 = cy + y * b, t = away ? 1 : -1, hx = x2 - x * 9 * t, hy = y2 - y * 9 * t;
+    h += '<line x1="' + x1.toFixed(1) + '" y1="' + y1.toFixed(1) + '" x2="' + hx.toFixed(1) + '" y2="' + hy.toFixed(1) + '" stroke="' + col + '" stroke-width="' + (wide ? 5 : 3) + '"/><path d="M' + x2.toFixed(1) + ' ' + y2.toFixed(1) + 'L' + (hx - y * 6).toFixed(1) + ' ' + (hy + x * 6).toFixed(1) + 'L' + (hx + y * 6).toFixed(1) + ' ' + (hy - x * 6).toFixed(1) + 'Z" fill="' + col + '"/>';
+    var tx = cx + x * 66, ty = cy + y * 70;
+    h += '<text x="' + tx.toFixed(1) + '" y="' + (ty + (y > 0.3 ? 10 : y < -0.3 ? 0 : 4)).toFixed(1) + '" font-size="12" font-weight="700" fill="#16302b" text-anchor="' + (x > 0.3 ? 'start' : x < -0.3 ? 'end' : 'middle') + '">' + txt + '</text>';
+  }
+  for (var i = 0; i < REAL; i++) {
+    if (!f.c[i] || SLOTS[i].indexOf(J) < 0) continue;
+    var d = memberDir(i, J), F = f.F[i];
+    if (Math.abs(F) < 0.05) { // 沒有力的桿件只畫灰線
+      var zx = d.dx * (d.diag ? COSA : 1), zy = -d.dy * (d.diag ? SINA : 1);
+      h += '<line x1="' + (cx + zx * 12).toFixed(1) + '" y1="' + (cy + zy * 12).toFixed(1) + '" x2="' + (cx + zx * 50).toFixed(1) + '" y2="' + (cy + zy * 50).toFixed(1) + '" stroke="#8aa79b" stroke-width="3" stroke-dasharray="5 4"/><text x="' + (cx + zx * 62).toFixed(1) + '" y="' + (cy + zy * 62 + 5).toFixed(1) + '" font-size="12" font-weight="700" fill="#5f7f74" text-anchor="' + (zx > 0.3 ? 'start' : zx < -0.3 ? 'end' : 'middle') + '">' + slotName(i) + ' 0</text>';
+      continue;
+    }
+    arrow(d.dx * (d.diag ? COSA : 1), d.dy * (d.diag ? SINA : 1), F >= 0, i === s ? '#d8560a' : '#16302b', slotName(i) + ' ' + n1(Math.abs(F)), i === s);
+  }
+  if (J < 5) {
+    if (J > 0) h += '<line x1="' + (cx - 58) + '" y1="' + cy + '" x2="' + (cx - 8) + '" y2="' + cy + '" stroke="#8aa79b" stroke-width="5"/>';
+    if (J < 4) h += '<line x1="' + (cx + 8) + '" y1="' + cy + '" x2="' + (cx + 58) + '" y2="' + cy + '" stroke="#8aa79b" stroke-width="5"/>';
+    if (R) arrow(load ? -0.35 : 0, -1, false, '#2a5bd0', 'R ' + n1(R));
+    if (load >= 0.05) arrow(R ? 0.35 : 0, -1, true, '#7a3fb0', 'P ' + n1(load));
+  }
+  return '<svg class="fbd" viewBox="0 0 260 184" role="img" aria-label="' + tr('節點 ', 'Free-body diagram of joint ') + NODE_NAMES[J] + tr(' 的自由體圖', '') + '"><rect width="260" height="184" rx="12" fill="#eef4ee"/>' + h + '<circle cx="' + cx + '" cy="' + cy + '" r="8" fill="#fff" stroke="#16302b" stroke-width="3"/><text x="' + cx + '" y="' + (cy + 4) + '" font-size="10" font-weight="900" fill="#16302b" text-anchor="middle">' + NODE_NAMES[J] + '</text></svg>';
+}
+function memberReport(it, no) {
+  var s = it.s, f = it.f, x = f.x, F = f.F[s], RE = G.W * x / SPAN, RA = G.W - RE, L = nodeLoads(x), q = jointFor(s, f), J = q.J, name = slotName(s), y = q.ax === 'y';
+  var R = J === 0 ? RA : J === 4 ? RE : 0, load = J < 5 ? L[J] : 0, h = '', step = 1;
+  var cap = capacity(G.bridge[s], F, s === G.key), key = s === G.key && keyBad(G.bridge[s]);
+  function li(t, body) { h += '<li><b>' + t + '</b><br>' + body + '</li>'; step++; }
+  if (y && R) li(tr('整座橋平衡，求支承反力', 'Whole bridge in equilibrium: find the reactions'),
+    'ΣM' + '<sub>A</sub> = 0' + tr('：', ': ') + sub('R', 'E') + ' × ' + SPAN + ' = ' + G.W + ' × ' + n1(x) + ' → ' + sub('R', 'E') + ' = ' + n1(RE) + ' kN<br>ΣF<sub>y</sub> = 0' + tr('：', ': ') + sub('R', 'A') + ' = ' + G.W + ' − ' + n1(RE) + ' = ' + n1(RA) + ' kN');
+  if (y && J < 5 && load >= 0.05) {
+    var k = Math.min(3, Math.floor(x / P)), only = L[k] < 0.05 || L[k + 1] < 0.05;
+    li(tr('卡車的重量傳到橋面節點', 'The truck\'s weight goes to the deck joints'), only ? tr('卡車正好在 ', 'The truck is right at ') + NODE_NAMES[J] + tr(' 點：', ': ') + sub('P', NODE_NAMES[J]) + ' = ' + G.W + ' kN' :
+      tr('卡車離 ', 'The truck is ') + tr(NODE_NAMES[k], n1(x - k * P)) + tr(' 點 ', ' m from ') + tr(n1(x - k * P), NODE_NAMES[k]) + tr(' m，每格 ', '. Each panel is ') + P + tr(' m：', ' m: ') + '<br>' + sub('P', NODE_NAMES[k]) + ' = ' + G.W + ' × ' + n1(P - (x - k * P)) + ' ÷ ' + P + ' = ' + n1(L[k]) + tr(' kN，', ' kN, ') + sub('P', NODE_NAMES[k + 1]) + ' = ' + n1(L[k + 1]) + ' kN');
+  }
+  // 平衡方程式：文字版和代入數字版
+  var c0 = y ? 'sinθ' : 'cosθ', v0 = y ? SINA : COSA, sg = function (v) { return v > 0 ? ' + ' : ' − '; }, a = '', b = '', sum = 0;
+  q.o.forEach(function (e) { a += sg(e.d[q.ax]) + sub('F', slotName(e.i)) + (e.d.diag ? ' ' + c0 : ''); b += sg(e.d[q.ax]) + '(' + n1(e.F) + ')' + (e.d.diag ? ' × ' + v0.toFixed(3) : ''); sum += e.d[q.ax] * e.F; });
+  if (y && R) { a += ' + ' + sub('R', NODE_NAMES[J]); b += ' + ' + n1(R); sum += R; }
+  if (y && load >= 0.05) { a += ' − ' + sub('P', NODE_NAMES[J]); b += ' − ' + n1(load); sum -= load; }
+  var me = q.me[q.ax], fs = sub('F', name) + (q.me.diag ? ' ' + c0 : ''), val = -sum / me, clean = function (t) { return t.replace(/^ \+ /, ''); };
+  li(tr('取節點 ', 'Take joint ') + NODE_NAMES[J] + tr('，用 ', ' and use ') + 'ΣF<sub>' + q.ax + '</sub> = 0',
+    jointSVG(q, s, f, y ? R : 0, load) + (me > 0 ? '' : '− ') + fs + a + ' = 0<br>' + (me > 0 ? '' : '− ') + fs + (b || ' + 0') + ' = 0<br>' + sub('F', name) + ' = <b>' + n1(val) + ' kN</b>' + tr('（', ' (') + (val > 0 ? tr('正號，受拉', 'positive, tension') : tr('負號，受壓', 'negative, compression')) + tr('）', ')') +
+    (q.o.length ? '<br><small>' + q.o.map(function (e) { return slotName(e.i); }).join(tr('、', ', ')) + tr(' 的力由遊戲的程式算出，代進來驗算。', ': forces come from the game\'s solver and are used here to check the balance.') + '</small>' : ''));
+  li(tr('跟材料強度比較', 'Compare with the strength'),
+    (key ? tr('關鍵梁已經壞了，只剩 ', 'The key beam was ruined, so only ') + cap + tr(' kN', ' kN is left') : G.bridge[s].map(function (p) { return matName([0, p.mat, p.saw]) + ' ' + MATS[p.saw ? 'rust' : p.mat][F >= 0 ? 't' : 'c']; }).join(' + ') + ' = ' + cap + ' kN') +
+    '<br>' + tr('安全係數 = 強度 ÷ 受力 = ', 'Safety factor = strength ÷ force = ') + cap + ' ÷ ' + n1(Math.abs(F)) + ' = <b>' + (cap / Math.abs(F)).toFixed(2) + '</b>' + (it.broke ? tr('，小於 1，斷了', ', below 1, so it broke') : tr('，大於 1，撐得住', ', above 1, so it held')));
+  return '<div class="note"><b>' + no + '. ' + name + (s === G.key ? tr('（關鍵梁）', ' (key beam)') : '') + tr('：', ': ') + (it.broke ? tr('斷掉的桿件', 'it broke') : tr('比較吃力的桿件', 'among the most loaded')) + '</b><p>' + tr('最危險的時候，卡車離 A 點 ', 'At the worst moment the truck is ') + n1(x) + tr(' m。', ' m from A.') + '</p><ol class="calc">' + h + '</ol></div>';
+}
+function forceSVG(f) { // 整座橋的受力圖，直接標數字
+  var p = NODES.map(function (_, i) { return px(i); }), s = scene({ stress: { F: f.F, c: f.c }, truck: [OX + f.x * U, OY - 3, 0], nums: true });
+  return s;
+}
+function safetyText() { var T = G.T; return T.sf.toFixed(2) + (T.ok && T.sf >= SAFE ? tr('，達到 ', ', reached ') + SAFE + tr('，工地主任得安全獎 +', ', so the site manager gets the safety bonus +') + SCORE.safe : ''); }
+// 結果頁的摘要表
+function reportCard() {
+  var T = G.T;
+  if (T.mech) return '';
+  return '<div class="note"><b>' + tr('重要桿件的受力', 'Forces in the key members') + '</b><table class="tb"><tr><th>' + tr('桿件', 'Member') + '</th><th>' + tr('受力', 'Force') + '</th><th>' + tr('強度', 'Strength') + '</th><th>' + tr('安全係數', 'Safety') + '</th></tr>' + reportItems().map(function (it) {
+    var F = it.f.F[it.s], c = capacity(G.bridge[it.s], F, it.s === G.key);
+    return '<tr' + (it.broke ? ' class="bad"' : '') + '><td>' + slotName(it.s) + '</td><td>' + (F > 0 ? tr('拉 ', 'T ') : tr('壓 ', 'C ')) + n1(Math.abs(F)) + '</td><td>' + c + '</td><td>' + (c / Math.abs(F)).toFixed(2) + (it.broke ? tr(' 斷', ' broke') : '') + '</td></tr>';
+  }).join('') + '</table><p>' + tr('單位 kN。整座橋的安全係數：', 'In kN. Safety factor of the whole bridge: ') + safetyText() + '</p><button class="ghost" id="rp">' + tr('看完整計算過程', 'See the full calculation') + '</button></div>';
+}
+function openReport() {
+  var T = G.T, it = reportItems(), f = it[0].f, u = {}, m = 0;
+  DECK.forEach(function (d) { u[d[0]] = u[d[1]] = 1; m++; });
+  SLOTS.forEach(function (d, i) { if (i < REAL && T.frames[0].c[i]) { m++; u[d[0]] = u[d[1]] = 1; } });
+  var j = Object.keys(u).length, extra = m + 3 - 2 * j;
+  dialog('<h2>' + tr('計算報告', 'Calculation report') + '</h2><p>' + tr('卡車 ', 'Truck ') + G.W + tr(' kN，橋長 ', ' kN, span ') + SPAN + tr(' m，高 ', ' m, height ') + H + tr(' m，每格 ', ' m, panels of ') + P + tr(' m。', ' m.') + '<br>tanθ = ' + H + ' ÷ ' + P + tr('，', ', ') + 'sinθ = ' + SINA.toFixed(3) + tr('，', ', ') + 'cosθ = ' + COSA.toFixed(3) + '</p>' +
+    '<div class="scene">' + forceSVG(f) + '</div><p class="mid">' + tr('卡車離 A 點 ', 'Forces (kN) with the truck ') + n1(f.x) + tr(' m 時每根桿件的力（kN）', ' m from A') + '</p>' +
+    it.map(function (q, k) { return memberReport(q, k + 1); }).join('') +
+    '<div class="note"><b>' + tr('這座橋算得出來嗎？', 'Can it be solved by hand?') + '</b><p>' + tr('節點 j = ', 'Joints j = ') + j + tr('，桿件 m = ', ', members m = ') + m + tr('，支承反力 3 個。', ', 3 reactions. ') + 'm + 3 − 2j = ' + extra + tr('。', '. ') +
+    (extra > 0 ? tr('比平衡方程式多了 ', 'That is ') + extra + tr(' 個未知數，屬於靜不定，光靠平衡算不出全部的力，所以遊戲用勁度法，把桿件的變形一起考慮。', ' more unknown(s) than equilibrium equations, so it is statically indeterminate. Equilibrium alone is not enough, so the game uses the stiffness method, which also considers how members deform.') : tr('剛好等於平衡方程式的數量，屬於靜定，只用平衡就能算出每一根。', 'Unknowns match the equilibrium equations, so it is statically determinate and equilibrium alone gives every force.')) + '</p></div>' +
+    '<div class="note"><b>' + tr('結論', 'Conclusion') + '</b><p>' + tr('整座橋的安全係數看最弱的那一根：', 'The bridge is only as safe as its weakest member: ') + safetyText() + tr('。', '.') + '</p></div><button class="go" id="dc">' + tr('關閉', 'Close') + '</button>');
+  on('#dc', closeD); $('.dlg').classList.add('wide');
+}
+document.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('#rp')) openReport(); });
 
 // ===== 單機模式：一支手機輪流傳。規則跟連線版共用 host.js =====
 var setup = { n: 4, names: ['', '', '', '', ''], cards: true, hints: false };
 var L = null; // 這一局的完整狀態
-function bar(t) { return '<div class="bar"><span>' + t + '</span><small>' + (L && L.cards ? tr('經費 ', 'Budget $') + L.money + tr(' 元', '') : tr('卡車 ', 'Truck ') + G.W + ' kN') + tr('</small><button id="menu">選單</button></div>', '</small><button id="menu">Menu</button></div>'); }
+function bar(t) { return '<div class="bar"><span>' + t + '</span><small>' + tr('卡車 ', 'Truck ') + G.W + ' kN' + tr('</small><button id="menu">選單</button></div>', '</small><button id="menu">Menu</button></div>'); }
 function menu() {
   dialog(tr('<h2>暫停</h2><button class="ghost" id="dr">看規則</button><button class="ghost" id="dm">', '<h2>Paused</h2><button class="ghost" id="dr">Rules</button><button class="ghost" id="dm">') + (mute ? tr('開啟音效', 'Turn sound on') : tr('關閉音效', 'Turn sound off')) + tr('</button><button class="ghost" id="dq">結束這局</button><button class="go" id="dc">繼續玩</button>', '</button><button class="ghost" id="dq">End this game</button><button class="go" id="dc">Keep playing</button>'));
   on('#dr', rules); on('#dm', function () { mute = !mute; closeD(); }); on('#dq', function () { closeD(); G = L = null; home(); }); on('#dc', closeD);
@@ -787,7 +925,9 @@ function localSetup() {
 function newGame() {
   L = hNew(); L.timed = false; L.cards = setup.cards; L.hints = setup.hints; L.told = [];
   for (var i = 0; i < setup.n; i++) { L.players.push({ cid: 'p' + i, name: setup.names[i] || tr('玩家 ', 'Player ') + (i + 1), on: true }); L.told.push(0); }
-  hStart(L, 0); localShow();
+  hStart(L, 0); localView(); // 先說明車重和材料強度
+  show('<div class="pass"><h2>' + tr('工程規格', 'The specs') + '</h2>' + specCard(L.W) + '<p>' + tr('橋最後要讓這台卡車開過去。每根桿件受到的力，不能超過材料的強度。', 'In the end this truck has to cross. The force in each member must stay below its strength.') + '</p></div><button class="go" id="ok">' + tr('知道了，開始看身分', 'Got it, show the roles') + '</button>');
+  on('#ok', localShow);
 }
 function localView(i) { G = gameOf(hView(L, 0), i === undefined ? null : hSecret(L, i)); } // 傳給誰，就只準備誰能看的資料
 function localNext() { hNext(L, 0); localShow(); }
@@ -811,7 +951,7 @@ function turn() {
     var ui = buildScreen({
       top: bar(esc(G.names[i]) + tr(' 施工中', ' is building')), me: i, mine: function () { return hSecret(L, i); },
       place: function (c, s) { hAct(L, i, { step: step, t: 'put', c: c, s: s }, 0); localShow(); },
-      skill: function (a) { a.step = step; if (!hAct(L, i, a, 0)) return; localView(i); $('.bar small').textContent = tr('經費 ', 'Budget $') + L.money + tr(' 元', ''); news(); }
+      skill: function (a) { a.step = step; if (!hAct(L, i, a, 0)) return; localView(i); news(); }
     });
     on('#menu', menu); news();
     function news() { var n = L.notes[i]; if (n.length > L.told[i]) { L.told[i] = n.length; noteDialog(n[n.length - 1]); } }
@@ -1025,10 +1165,12 @@ function bossOf(x) { return x.boss; } // 工地主任（莊家）是誰，固定
 function isFull(a) { return a.filter(q => q.p >= 0).length >= FULL; } // 這一格玩家還能不能蓋
 function hAny(a) { return a[Math.floor(Math.random() * a.length)]; }
 
+// 檢查結果停幾秒：空的不加，查到正常材料加一點，查到生鏽或被鋸過再久一點
+function checkSec(l) { const f = (l && l.found) || []; return PAUSE.check + (!f.length ? 0 : f.some(x => x[1] === 'rust' || x[2]) ? CHECK_MORE.bad : CHECK_MORE.good); }
 function hPhase(S, phase, now) {
   S.phase = phase; S.step++;
   S.done = {}; S.picks = {}; S.sel = -1; S.plan = null; S.tried = false;
-  const sec = PAUSE[phase] || (S.timed && SECONDS[phase]) || 0;
+  const sec = phase === 'check' ? checkSec(S.last) : PAUSE[phase] || (S.timed && SECONDS[phase]) || 0;
   S.ends = sec ? now + sec * 1000 : 0;
   S.botAt = S.players.map(() => now + 600 + Math.random() * 700);
 }
@@ -1037,7 +1179,7 @@ function hStart(S, now) {
   if (!LOAD[S.n]) return false;
   S.W = LOAD[S.n]; S.game++;
   S.bridge = SLOTS.map(() => []);
-  S.bridge[5].push({ mat: 'steel', p: -1, r: 0 }); // CG 一開始就有
+  START[S.n].forEach(k => S.bridge[k].push({ mat: 'steel', p: -1, r: 0 })); // 開局就有的公費鋼樑
   S.round = 0; S.turn = 0; S.order = []; S.out = -1; S.outs = []; S.log = [];
   S.last = null; S.feed = []; S.hand = null; S.ballots = {}; S.chosen = -1; S.tie = false;
   S.accuse = -1; S.caught = false; S.orig = null;
@@ -1047,19 +1189,19 @@ function hStart(S, now) {
   S.key = hAny(KEYS); // 隱藏關鍵梁，只有內鬼知道
   S.skilled = {}; S.right = S.players.map(() => 0); S.clean = 0; // 計分用：每個人投對幾次、內鬼有幾輪沒被投
   while (S.cards && S.jobs.length < S.n) S.jobs.push(deck.splice(Math.floor(Math.random() * deck.length), 1)[0]);
-  S.money = S.cards ? BUDGET[S.n] : 0; S.saws = S.cards ? SAW : 0;
+  S.saws = S.cards ? SAW : 0;
   S.used = false; S.sawed = 0; S.sawLog = []; S.watch = []; S.gift = {}; S.gone = [];
   S.notes = S.players.map(() => []); // 每個人偷看到的東西
   hPhase(S, 'role', now);
   return true;
 }
 function hRound(S, now) {
-  S.order = []; S.turn = 0; S.rust = 0; S.sawed = 0; S.last = null; S.feed = []; S.outs[S.round] = S.out; S.skilled = {};
+  S.order = []; S.turn = 0; S.rust = 0; S.sawed = 0; S.last = null; S.feed = []; S.outs[S.round] = S.out;
   for (let k = 0; k < S.n; k++) { const i = (k + S.round) % S.n; if (i !== S.out) S.order.push(i); }
   hTurn(S, now);
 }
 function hTurn(S, now) {
-  S.used = !!S.skilled[S.order[S.turn]]; // 每個人一回合只能用一次技能，加班多出來的那次也不能再用
+  S.used = !!S.skilled[S.order[S.turn]]; // 每個人整局只能用一次技能
   if (S.turn >= S.order.length) { S.log.push(S.rust); S.sawLog.push(S.sawed); S.hand = null; hPhase(S, 'steel', now); return; }
   const i = S.order[S.turn];
   if (S.gift[i]) { delete S.gift[i]; S.hand = ['steel', 'steel', 'steel']; } else S.hand = drawHand(i === S.spy);
@@ -1081,7 +1223,7 @@ function hSteel(S) {
   // 補強時順便檢查：這一格原本的材料、有沒有被鋸過，當場公開
   const found = S.bridge[s].filter(q => q.p >= 0 || q.saw);
   found.forEach(q => { q.seen = 1; });
-  S.bridge[s].push({ mat: 'steel', p: -1, r: S.round });
+  for (let k = 0; k < (S.round === ROUNDS - 1 ? LAST_STEEL : 1); k++) S.bridge[s].push({ mat: 'steel', p: -1, r: S.round });
   S.last = { t: 'steel', s, tie: r.tied.length > 1 ? 1 : 0, found: found.map(q => [q.p, q.mat, q.saw ? 1 : 0]) };
 }
 function hCount(S) {
@@ -1124,7 +1266,7 @@ function hSkill(S, i, a) {
     return true;
   }
   const key = S.jobs[i], J = JOBS[key], s = a.s, who = a.who;
-  if (!J || S.used || S.money < J.cost) return false;
+  if (!J || S.used) return false;
   if (J.aim === 'slot' && !(isSlot(s) && S.bridge[s].some(q => q.p >= 0))) return false;
   if (J.aim === 'who' && !(Number.isInteger(who) && who >= 0 && who < S.n)) return false;
   const ev = { t: 'skill', k: key, p: i }, note = n => S.notes[i].push(Object.assign({ t: key, r: S.round }, n));
@@ -1140,7 +1282,7 @@ function hSkill(S, i, a) {
     if (who === S.out) return false;
     ev.who = who; S.order.splice(S.turn + 1, 0, who);
   }
-  S.used = true; S.skilled[i] = 1; S.money -= J.cost; hTell(S, ev);
+  S.used = true; S.skilled[i] = 1; hTell(S, ev);
   return true;
 }
 
@@ -1214,7 +1356,7 @@ function hView(S, now) {
   const open = S.phase === 'test'; // 卡車上橋才公開全部材料
   Object.assign(v, {
     n: S.n, W: S.W, round: S.round, order: S.order, turn: S.turn, out: S.out, outs: S.outs, sel: S.sel, log: S.log, sawLog: S.sawLog, last: S.last, feed: S.feed,
-    boss: S.boss, hints: S.hints ? 1 : 0, jobs: S.jobs, money: S.money, used: S.used, gone: S.gone, done: Object.keys(S.done).map(Number),
+    boss: S.boss, hints: S.hints ? 1 : 0, jobs: S.jobs, used: S.used, gone: S.gone, done: Object.keys(S.done).map(Number),
     // 每根桿件：[誰, 哪回合, 材料, 有沒有被鋸]。沒檢查過的不給材料，公費鋼樑被鋸也不會說
     bridge: S.bridge.map(a => a.map(q => open || q.seen ? [q.p, q.r, q.mat, q.saw ? 1 : 0] : q.p < 0 ? [q.p, q.r, 'steel'] : [q.p, q.r]))
   });
@@ -1253,7 +1395,7 @@ function botSkill(S, i) {
     if (good(S.key) && !keyBad(S.bridge[S.key]) && Math.random() < 0.7) return { t: 'skill', k: 'saw', s: S.key };
     if (c.length) return { t: 'skill', k: 'saw', s: hAny(c) };
   }
-  if (!J || S.money < J.cost || Math.random() < 0.4) return null;
+  if (!J || S.skilled[i] || Math.random() < 0.4) return null;
   const go = x => Object.assign({ t: 'skill', k: 'job' }, x);
   if (key === 'xray') { const c = MAIN.filter(s => S.bridge[s].some(q => q.p >= 0 && q.p !== i && !q.seen)); return c.length ? go({ s: hAny(c) }) : null; }
   if (key === 'calc') return S.round ? go({}) : null;
@@ -1481,7 +1623,7 @@ function fresh(v) { return Date.now() - (R.freshAt || 0) < 2200 && v.last && v.l
 function clock() {
   const c = $('#clock'), v = R.view;
   if (!c || !v) return;
-  const total = (PAUSE[v.phase] || SECONDS[v.phase] || 0) * 1000, left = Math.max(0, (R.ends || 0) - Date.now()), run = R.ends && total;
+  const total = (v.phase === 'check' ? checkSec(v.last) : PAUSE[v.phase] || SECONDS[v.phase] || 0) * 1000, left = Math.max(0, (R.ends || 0) - Date.now()), run = R.ends && total;
   c.style.visibility = run ? 'visible' : 'hidden';
   c.firstElementChild.style.width = (run ? Math.min(100, 100 * left / total) : 0) + '%';
   const hurry = run && SECONDS[v.phase] && left < 5000;
@@ -1669,8 +1811,8 @@ const SCREEN = {
     }
   },
   role: {
-    mount() {
-      show(top3(tr('確認身分', 'Your role')) + (R.me < 0 ? tr('<div class="pass"><h2>大家正在看自己的身分</h2><p>觀戰中</p></div>', '<div class="pass"><h2>Everyone is checking their role</h2><p>Spectating</p></div>') : tr('<div class="pass"><h2>你的身分</h2><div class="role" id="role"></div>', '<div class="pass"><h2>Your role</h2><div class="role" id="role"></div>') + jobCard(R.me) + bossLine(R.me) + tr('<p>別讓旁邊的人看到</p></div><button class="go" id="ok" disabled>我看好了</button>', '<p>Do not let others see it</p></div><button class="go" id="ok" disabled>I have seen it</button>')));
+    mount(v) {
+      show(top3(tr('確認身分', 'Your role')) + (R.me < 0 ? tr('<div class="pass"><h2>大家正在看自己的身分</h2>', '<div class="pass"><h2>Everyone is checking their role</h2>') + specCard(v.W) + tr('<p>觀戰中</p></div>', '<p>Spectating</p></div>') : tr('<div class="pass"><h2>你的身分</h2><div class="role" id="role"></div>', '<div class="pass"><h2>Your role</h2><div class="role" id="role"></div>') + specCard(v.W) + jobCard(R.me) + bossLine(R.me) + tr('<p>別讓旁邊的人看到</p></div><button class="go" id="ok" disabled>我看好了</button>', '<p>Do not let others see it</p></div><button class="go" id="ok" disabled>I have seen it</button>')));
       on('#menu', roomMenu);
       if (R.me < 0) return;
       roleCard($('#role'), R.mine.spy, () => { if (!has(R.view.done, R.me)) $('#ok').disabled = false; }, R.mine.key);
