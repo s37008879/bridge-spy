@@ -123,7 +123,7 @@ label input.big{font-size:30px;font-weight:900;height:66px;letter-spacing:.06em;
 @media (min-width:700px) and (orientation:landscape){#app{max-width:1240px}.split{grid-template-columns:1.55fr 1fr}.qr svg{width:min(24vw,300px)}.code{font-size:84px}.crew{gap:12px}.mate{display:grid;grid-template-columns:auto 1fr;column-gap:8px;text-align:left;padding:6px 12px;align-items:center}.mate .hat{grid-row:span 2;margin:0}}
 @media (min-width:700px){.mate b{font-size:17px}.mate em,.mid{font-size:15px}}
 @media (prefers-reduced-motion:reduce){.fresh{display:none}.late{animation:none}.spin{animation-duration:3s}.clock i{transition:none}}
-@media (max-height:700px) and (orientation:portrait){.scene.crop svg{aspect-ratio:400/160}.ticket{padding:10px 14px}.qr svg{width:150px}.code{font-size:50px}.tear{margin:8px -4px}}
+@media (max-height:700px) and (orientation:portrait){.scene.crop svg{aspect-ratio:400/173}.ticket{padding:10px 14px}.qr svg{width:150px}.code{font-size:50px}.tear{margin:8px -4px}}
 h1{white-space:nowrap}
 @media (max-height:480px){h1{font-size:38px}}
 /* ---- 線索、檢查結果、拉壓標籤 ---- */
@@ -182,10 +182,17 @@ h1{font-size:clamp(28px,10.8vw,44px)}
 .msg.me{align-self:flex-end;flex-direction:row-reverse}.msg.me p{background:var(--paper);color:var(--ink)}.msg.me b{color:#3d5a53}
 .qk{display:flex;gap:8px;overflow-x:auto;flex:none;padding:2px 0 8px}.qk button{flex:none;min-height:40px;padding:4px 12px;font-size:14px;background:var(--line);white-space:nowrap}
 #cf{display:flex;gap:8px;flex:none}#cf input{flex:1;min-width:0;margin:0}#cf .go{flex:none;width:auto;padding:4px 18px}
-.toast{position:fixed;left:14px;right:14px;top:max(62px,calc(env(safe-area-inset-top) + 56px));z-index:6;max-width:520px;margin:0 auto;pointer-events:none}.toast .msg{max-width:100%;background:var(--paper);border-radius:14px;padding:6px 10px;box-shadow:0 6px 24px rgba(0,0,0,.4)}.toast .msg p{background:none;color:var(--ink);padding:0}.toast .msg b{color:#3d5a53}
-#cf input{font:inherit;font-size:16px;height:48px;border-radius:12px;border:2px solid var(--line);background:var(--deep);color:#fff;padding:0 12px;-webkit-user-select:text;user-select:text}
+.dm{position:fixed;left:0;right:0;top:max(62px,calc(env(safe-area-inset-top) + 56px));height:0;z-index:8;pointer-events:none}
+.fly{position:absolute;left:0;top:0;display:flex;align-items:center;gap:6px;white-space:nowrap;font-size:16px;font-weight:700;line-height:1;color:#fff;background:rgba(8,28,24,.78);border-radius:17px;height:32px;padding:0 14px 0 8px;will-change:transform}
+.fly .hat{width:26px;height:20px;flex:none}.fly b{color:#ffd9a8}.fly.me{outline:2px solid var(--org)}
+@media (min-width:700px){.fly{font-size:22px;height:42px;border-radius:21px}.fly .hat{width:34px;height:26px}}
 .mate{position:relative}.zh{position:absolute;left:50%;top:2px;margin-left:12px;z-index:1;font-style:normal;font-size:11px;font-weight:900;line-height:17px;width:17px;text-align:center;border-radius:50%;background:#fff;color:#16302b;border:1.5px solid #16302b}
 @media (min-width:700px) and (orientation:landscape){.zh{left:34px;margin-left:0;top:5px}}
+@media (max-width:699px){.qr svg{width:min(42vw,170px)}.ticket{padding-top:10px;padding-bottom:10px}.code{font-size:46px}}
+#cf input{font:inherit;font-size:16px;height:48px;border-radius:12px;border:2px solid var(--line);background:var(--deep);color:#fff;padding:0 12px;-webkit-user-select:text;user-select:text}
+.lang{display:flex;gap:6px;align-self:flex-end}.lang button{min-height:38px;padding:4px 14px;font-size:14px;background:none;border:2px solid var(--line);color:var(--mint)}.lang button.on{background:var(--paper);color:var(--ink);border-color:var(--paper)}
+html[lang=en] h1{font-size:clamp(26px,8.4vw,40px);white-space:normal}
+.row>#tm,.row>#cd,.row>#hi{min-height:44px;padding:4px 4px;font-size:14px;white-space:nowrap}
 </style>
 </head>
 <body>
@@ -202,14 +209,15 @@ var qrcode=(function(){var P=function(x,w){var g=236,l=17,n=x,s=O[w],t=null,r=0,
 // ┌──────────────────────────────────────────────┐
 // │  設定：想調整遊戲，改這一區就好              │
 // └──────────────────────────────────────────────┘
-const TITLE = '天橋上的工力之王', BETA = ''; // 遊戲名字；測試版標示（正式版清空）
-const VERSION = 8, UPDATED = '12/28';    // 每次更新就加 1，首頁會顯示
-const NEWS = '偷鋸改成整局 1 次';
+let TITLE = '天橋上的工力之王';
+const BETA = ''; // 遊戲名字；測試版標示（正式版清空）
+const VERSION = 11, UPDATED = '12/29';    // 每次更新就加 1，首頁會顯示
+let NEWS = '零力桿、英文、聊天彈幕';
 const ROUNDS = 3;                       // 蓋幾個回合
 const LOAD = { 4: 65, 5: 70 };          // 卡車重量（kN）：4 人局、5 人局
 const MATS = {                          // 材料。t 抗拉極限、c 抗壓極限（kN）
   steel: { name: '鋼樑',   t: 70, c: 70, tip: '能拉也能壓' },
-  cable: { name: '鋼索',   t: 70, c: 30, tip: '別放在「壓」的格子' },
+  cable: { name: '鋼索',   t: 70, c: 30, tip: '只能受拉，別放在受壓的格子' },
   rust:  { name: '生鏽樑', t: 20, c: 20, tip: '拉壓都很弱' }
 };
 const CHANCE = { steel: 42, cable: 28, rust: 30 };             // 抽到每種材料的機率（%）
@@ -226,10 +234,13 @@ const JOBS = {                          // 職業和技能卡。cost 花費、ai
   calc:  { job: '技師',   card: '載重試算', cost: 1, aim: '',     tip: '算算看卡車現在上橋，會先斷哪一格。結果只有你看得到。' },
   watch: { job: '保全',   card: '監視',     cost: 1, aim: 'who',  tip: '選一個人，偷看他下次蓋什麼材料。大家會知道你在監視他。' },
   order: { job: '採購',   card: '指定進料', cost: 2, aim: 'who',  tip: '選一個人，他下次只抽得到鋼樑。' },
-  extra: { job: '調度員', card: '加班',     cost: 2, aim: 'who',  tip: '選一個人（可以是自己），他這回合可以多蓋一根。' },
-  strip: { job: '拆除工', card: '拆除',     cost: 2, aim: 'slot', tip: '拆掉一格裡最後蓋的那一根，材料會當場公開。' }
+  extra: { job: '調度員', card: '加班',     cost: 2, aim: 'who',  tip: '選一個人（可以是自己），他這回合可以多蓋一根。' }
 };
 const SCORE = { hold: 1, fall: 3, right: 1, clean: 1 }; // 計分：橋撐住每個工人、橋垮了內鬼、每輪投對內鬼、內鬼一輪沒被投
+const QUICK = [ // 聊天室的快速訊息：中文、英文
+  ['我三張都是生鏽樑', 'All 3 of mine were rusty'], ['我放的是好材料', 'I used good material'], ['先補 ★ 的格子', 'Fix the ★ slots first'],
+  ['這格很可疑', 'That slot is suspicious'], ['不是我', 'Not me'], ['相信我', 'Trust me']
+];
 const COLORS = ['#e5484d', '#2f6fed', '#f2b705', '#8e4ec6', '#1f9d6a']; // 5 位玩家的顏色
 // 轉送訊息的公共伺服器。前兩台走 443 埠（跟一般網頁相同），學校 Wi-Fi 比較不會擋
 const BROKERS = window.BS_BROKERS || [
@@ -239,13 +250,38 @@ const BROKERS = window.BS_BROKERS || [
   { url: 'wss://broker.hivemq.com:8884/mqtt' },
   { url: 'wss://test.mosquitto.org:8081/mqtt' }
 ];
+// ===== 語言：介面文字都寫成 tr('中文', 'English')，只影響自己的手機，所以不同語言可以同場 =====
+let LANG = 'zh';
+function tr(zh, en) { return LANG === 'en' ? en : zh; }
+const EN = { // 材料、職業的英文；[名字, 說明]
+  title: 'The Statics King on the Skywalk', news: 'zero-force members, English, chat fly-by',
+  steel: ['Steel beam', 'Good in tension and compression'], cable: ['Cable', 'Only good in tension'], rust: ['Rusty beam', 'Weak both ways'],
+  xray: ['Inspector', 'X-ray', 'Pick a slot and see what it is made of. Only you see the result.'],
+  calc: ['Engineer', 'Load check', 'See which slot would break first if the truck crossed now. Only you see the result.'],
+  watch: ['Guard', 'Watch', 'Pick a player and see the next material they build with. Everyone knows you are watching them.'],
+  order: ['Buyer', 'Special order', 'Pick a player. They draw only steel beams next time.'],
+  extra: ['Foreman', 'Overtime', 'Pick a player (yourself included). They build one more beam this round.']
+};
+const ZH = { title: TITLE, news: NEWS };
+Object.keys(MATS).forEach(k => { ZH[k] = [MATS[k].name, MATS[k].tip]; }); Object.keys(JOBS).forEach(k => { ZH[k] = [JOBS[k].job, JOBS[k].card, JOBS[k].tip]; });
+function setLang(l) {
+  LANG = l === 'en' ? 'en' : 'zh'; const D = LANG === 'en' ? EN : ZH;
+  TITLE = D.title; NEWS = D.news;
+  Object.keys(MATS).forEach(k => { MATS[k].name = D[k][0]; MATS[k].tip = D[k][1]; });
+  Object.keys(JOBS).forEach(k => { JOBS[k].job = D[k][0]; JOBS[k].card = D[k][1]; JOBS[k].tip = D[k][2]; });
+  document.documentElement.lang = LANG === 'en' ? 'en' : 'zh-Hant'; document.title = TITLE;
+  try { localStorage.setItem('bridge-lang', LANG); } catch (e) {}
+}
+// 電腦玩家的名字跟著語言走，真人的名字不動
+function pname(p) { return p.bot ? p.name.replace('電腦', LANG === 'en' ? 'CPU ' : '電腦').trim() : p.name; }
 
 // ===== 桁架引擎：直接勁度法（接點全部視為鉸接，只受軸力） =====
 var H = 4.6, P = 4;
-var NODES = [[0,0],[P,0],[2*P,0],[3*P,0],[4*P,0],[P,H],[2*P,H],[3*P,H]]; // 0-4 橋面, 5-7 上方
-var NODE_NAMES = ['A','B','C','D','E','F','G','H'];
+var NODES = [[0,0],[P,0],[2*P,0],[3*P,0],[4*P,0],[P,H],[2*P,H],[3*P,H],[0,H],[4*P,H]]; // 0-4 橋面, 5-7 上方, 8-9 左上和右上（只接零力桿）
+var NODE_NAMES = ['A','B','C','D','E','F','G','H','I','J'];
 var DECK = [[0,1],[1,2],[2,3],[3,4]];
-var SLOTS = [[0,5],[5,6],[6,7],[7,4],[5,1],[6,2],[7,3],[5,2],[2,7],[1,6],[6,3]];
+var SLOTS = [[0,5],[5,6],[6,7],[7,4],[5,1],[6,2],[7,3],[5,2],[2,7],[1,6],[6,3],[0,8],[8,5],[7,9],[9,4]];
+var REAL = 11; // 從第 11 格開始是零力桿：I、J 點只接兩根不共線的桿件又沒有外力，所以受力都是 0，不影響橋穩不穩
 function slotName(i){ return [NODE_NAMES[SLOTS[i][0]],NODE_NAMES[SLOTS[i][1]]].sort().join(''); }
 function memLen(m){ var a=NODES[m[0]], b=NODES[m[1]]; return Math.hypot(a[0]-b[0], a[1]-b[1]); }
 
@@ -253,7 +289,7 @@ function memLen(m){ var a=NODES[m[0]], b=NODES[m[1]]; return Math.hypot(a[0]-b[0
 function solve(counts, x, W){
   var mem=[], i, k;
   for(i=0;i<4;i++) mem.push({m:DECK[i], n:2, s:-1});
-  for(i=0;i<SLOTS.length;i++) if(counts[i]>0) mem.push({m:SLOTS[i], n:counts[i], s:i});
+  for(i=0;i<REAL;i++) if(counts[i]>0) mem.push({m:SLOTS[i], n:counts[i], s:i});
   var used={}; mem.forEach(function(e){used[e.m[0]]=1;used[e.m[1]]=1;});
   var dof={}, n=0;
   for(i=0;i<8;i++){ if(!used[i]) continue;
@@ -300,7 +336,7 @@ function isStable(counts){ return solve(counts, 2*P, 1)!==null; }
 // 卡車從左開到右，回傳每一步的狀態。key = 關鍵梁是哪一格，它一斷橋就垮
 function runTest(bridge, W, key){
   var counts=countsOf(bridge), frames=[], breaks=[], steps=runTest.steps||160;
-  if(!isStable(counts)) return {ok:false, mech:true, frames:[{x:1.6,F:null,c:counts.slice()}], breaks:[], x:1.6, m:4+counts.filter(Boolean).length};
+  if(!isStable(counts)) return {ok:false, mech:true, frames:[{x:1.6,F:null,c:counts.slice()}], breaks:[], x:1.6, m:4+counts.slice(0,REAL).filter(Boolean).length};
   for(var i=0;i<=steps;i++){
     var x=4*P*i/steps, F;
     for(;;){
@@ -324,7 +360,7 @@ function runTest(bridge, W, key){
 var HINT=(function(){
   var one=SLOTS.map(function(){return 1;}), mx=one.map(function(){return 0;}), mn=mx.slice();
   for(var x=0;x<=16;x+=.5){ solve(one,x,100).forEach(function(f,i){ mx[i]=Math.max(mx[i],f); mn[i]=Math.min(mn[i],f); }); }
-  return mx.map(function(t,i){ var c=-mn[i]; return (t>8&&c>8)?'both':t>=c?'t':'c'; });
+  return mx.map(function(t,i){ var c=-mn[i]; return i>=REAL?'zero': (t>8&&c>8)?'both':t>=c?'t':'c'; });
 })();
 // 基本桁架（每格一根）受力最大的 4 格，關鍵梁會是其中一格
 var KEYS=(function(){
@@ -344,7 +380,7 @@ function drawHand(isSpy, rnd){
 }
 
 // ===== 共用畫面：橋、音效、對話框、卡車測試、結果 =====
-var G = null, mute = false, hintOn = true, timer = null, raf = null;
+var G = null, mute = false, timer = null, raf = null;
 var app = document.getElementById('app');
 
 // 名字是別的玩家打的，放進畫面前一定要先經過 esc()
@@ -359,7 +395,7 @@ function buzz(p) { if (navigator.vibrate) { try { navigator.vibrate(p); } catch 
 /* ---- 把規則給的畫面資料整理成 G；mine 是只有自己知道的祕密 ---- */
 function gameOf(v, mine) {
   function open(a) { return a.map(function (x) { return x.map(function (q) { return { p: q[0], r: q[1], mat: q[2], saw: q[3], seen: v.phase !== 'test' && q[2] !== undefined && (q[0] >= 0 || q[3]) ? 1 : 0 }; }); }); }
-  var g = { n: v.n, W: v.W, names: v.players.map(function (p) { return p.name; }), bots: v.players.map(function (p) { return p.bot; }), bridge: open(v.bridge), round: v.round, order: v.order, turn: v.turn, out: v.out, outs: v.outs, log: v.log, sawLog: v.sawLog, jobs: v.jobs, money: v.money, used: v.used, gone: v.gone, feed: v.feed, spy: v.spy, accuse: v.accuse, caught: v.caught, orig: v.orig && open(v.orig), boss: v.boss, cards: v.cards, right: v.right, clean: v.clean, key: v.key === undefined ? -1 : v.key };
+  var g = { n: v.n, W: v.W, names: v.players.map(pname), bots: v.players.map(function (p) { return p.bot; }), bridge: open(v.bridge), round: v.round, order: v.order, turn: v.turn, out: v.out, outs: v.outs, log: v.log, sawLog: v.sawLog, jobs: v.jobs, money: v.money, used: v.used, feed: v.feed, spy: v.spy, accuse: v.accuse, caught: v.caught, orig: v.orig && open(v.orig), boss: v.boss, hints: v.hints, cards: v.cards, right: v.right, clean: v.clean, key: v.key === undefined ? -1 : v.key };
   // 自己偷看到的材料也標上去（seen = 2 代表只有自己知道）。卡車上橋時全部公開了，不能再套用當時看到的舊資料
   (v.phase !== 'test' && mine && mine.notes || []).forEach(function (n) {
     (n.t === 'xray' ? n.found : n.t === 'watch' ? [[n.who, n.r, n.mat, 0]] : []).forEach(function (f) {
@@ -402,8 +438,10 @@ function ln(a, b, c, w, x) { return '<line x1="' + a[0].toFixed(1) + '" y1="' + 
 // 顏色只代表玩家；拉和壓用黑白標籤：白底是拉、黑底是壓
 function tag(x, y, kind, star) {
   function box(x0, w, dark, txt) { return '<rect x="' + x0 + '" y="' + (y - 7.5) + '" width="' + w + '" height="15" rx="4" fill="' + (dark ? '#16302b' : '#fff') + '" stroke="' + (dark ? '#fff' : '#16302b') + '" stroke-width="1.3"/><text x="' + (x0 + w / 2) + '" y="' + (y + 3.9) + '" font-size="10.5" font-weight="900" fill="' + (dark ? '#fff' : '#16302b') + '" text-anchor="middle">' + txt + '</text>'; }
-  if (kind === 'both') return box(x - 15, 15, false, '拉') + box(x, 15, true, '壓');
-  var w = star ? 27 : 15; return box(x - w / 2, w, kind === 'c', (kind === 'c' ? '壓' : '拉') + (star ? '★' : ''));
+  if (!kind) return star ? box(x - 7.5, 15, false, '★') : ''; // 受力提示關閉：只標可能是關鍵梁的格子
+  if (kind === 'zero') return box(x - 7.5, 15, false, '0');
+  if (kind === 'both') return box(x - 15, 15, false, tr('拉', 'T')) + box(x, 15, true, tr('壓', 'C'));
+  var w = star ? 27 : 15; return box(x - w / 2, w, kind === 'c', (kind === 'c' ? tr('壓', 'C') : tr('拉', 'T')) + (star ? '★' : ''));
 }
 // 越吃力越深，超過八成五變橘色
 function shade(r) { if (r >= 0.85) return '#ff7a1a'; var k = r / 0.85; return 'rgb(' + [255 - 175 * k, 255 - 135 * k, 255 - 150 * k].map(Math.round).join() + ')'; }
@@ -413,10 +451,10 @@ function truck(x, y, rot) { return '<g transform="translate(' + x.toFixed(1) + '
 //    stress 受力結果, pos 節點位置, truck [x,y,角度], gapDeck 斷掉的橋面
 function scene(o) {
   o = o || {};
-  var p = o.pos || [0, 1, 2, 3, 4, 5, 6, 7].map(px), s = '', b = o.bridge || G.bridge;
+  var p = o.pos || NODES.map(function (_, i) { return i; }).map(px), s = '', b = o.bridge || G.bridge;
   s += '<rect width="400" height="215" fill="#dcebe3"/><circle cx="322" cy="38" r="17" fill="#fff" opacity=".8"/><path d="M0 92L46 50 92 88 150 40 214 96 268 60 330 98 400 58V215H0z" fill="#c3dbd0"/>';
   s += '<rect y="196" width="400" height="19" fill="#7fb7b4"/><path d="M0 128H29V146L42 215H0zM400 128H371V146L358 215H400z" fill="#4c6b5f"/><path d="M0 124H30V130H0zM370 124H400V130H370z" fill="#16302b"/>';
-  if (o.note) [].concat(o.note).forEach(function (t, i) { s += '<text x="10" y="' + (18 + i * 16) + '" font-size="12" font-weight="700" fill="#16302b">' + t + '</text>'; });
+  if (o.note) s += '<text x="200" y="167" font-size="13" font-weight="700" fill="#16302b" text-anchor="middle">' + [].concat(o.note).join(tr('　', '   ·   ')) + '</text>';
   DECK.forEach(function (d, i) { if (o.gapDeck === i) return; s += ln(p[d[0]], p[d[1]], '#16302b', 6); });
   SLOTS.forEach(function (m, i) {
     var a = p[m[0]], c = p[m[1]], n = b[i] ? b[i].length : 0;
@@ -438,30 +476,31 @@ function scene(o) {
     if (o.sel === i) s += ln(a, c, '#ff7a1a', 13, 'opacity=".55"');
   });
   SLOTS.forEach(function (m, i) {
-    var a = p[m[0]], c = p[m[1]], at = function (t) { return [a[0] + (c[0] - a[0]) * t, a[1] + (c[1] - a[1]) * t]; }, h = at(i < 7 ? 0.5 : 0.3), f = o.stress && o.stress.F && o.stress.c[i] ? o.stress.F[i] : 0;
-    if (o.hint) s += tag(h[0], h[1], HINT[i], KEYS.indexOf(i) >= 0);
+    var a = p[m[0]], c = p[m[1]], at = function (t) { return [a[0] + (c[0] - a[0]) * t, a[1] + (c[1] - a[1]) * t]; }, mid = i < 7 || i >= REAL, h = at(mid ? 0.5 : 0.3), f = o.stress && o.stress.F && o.stress.c[i] ? o.stress.F[i] : 0;
+    if (o.hint) s += tag(h[0], h[1], G.hints ? HINT[i] : '', KEYS.indexOf(i) >= 0);
     else if (!o.pos && Math.abs(f) >= 1) s += tag(h[0], h[1], f > 0 ? 't' : 'c');
     var weak = !o.stress && (b[i] || []).filter(function (q) { return q.seen && (q.mat === 'rust' || q.saw); })[0];
     if (weak) { // 已經知道的弱點：鏽、鋸。虛線框代表只有自己知道
-      var g = at(i < 7 ? 0.22 : 0.62);
-      s += '<circle cx="' + g[0].toFixed(1) + '" cy="' + g[1].toFixed(1) + '" r="8.5" fill="#8a3a14" stroke="#fff" stroke-width="1.8"' + (weak.seen === 2 ? ' stroke-dasharray="3 2.2"' : '') + '/><text x="' + g[0].toFixed(1) + '" y="' + (g[1] + 3.9).toFixed(1) + '" font-size="10.5" font-weight="900" fill="#fff" text-anchor="middle">' + (weak.saw ? '鋸' : '鏽') + '</text>';
+      var g = at(mid ? 0.22 : 0.62);
+      s += '<circle cx="' + g[0].toFixed(1) + '" cy="' + g[1].toFixed(1) + '" r="8.5" fill="#8a3a14" stroke="#fff" stroke-width="1.8"' + (weak.seen === 2 ? ' stroke-dasharray="3 2.2"' : '') + '/><text x="' + g[0].toFixed(1) + '" y="' + (g[1] + 3.9).toFixed(1) + '" font-size="10.5" font-weight="900" fill="#fff" text-anchor="middle">' + (weak.saw ? tr('鋸', 'S') : tr('鏽', 'R')) + '</text>';
     }
   });
   if (o.stress && !o.pos && G && G.key >= 0) { // 卡車上橋時才公開哪一格是關鍵梁
     var km = SLOTS[G.key], kx = (p[km[0]][0] + (p[km[1]][0] - p[km[0]][0]) * 0.78).toFixed(1), ky = p[km[0]][1] + (p[km[1]][1] - p[km[0]][1]) * 0.78;
-    s += '<circle cx="' + kx + '" cy="' + ky.toFixed(1) + '" r="9" fill="#fff" stroke="#16302b" stroke-width="2"/><text x="' + kx + '" y="' + (ky + 4).toFixed(1) + '" font-size="11" font-weight="900" fill="#16302b" text-anchor="middle">關</text>';
+    s += '<circle cx="' + kx + '" cy="' + ky.toFixed(1) + '" r="9" fill="#fff" stroke="#16302b" stroke-width="2"/><text x="' + kx + '" y="' + (ky + 4).toFixed(1) + tr('" font-size="11" font-weight="900" fill="#16302b" text-anchor="middle">關</text>', '" font-size="11" font-weight="900" fill="#16302b" text-anchor="middle">K</text>');
   }
   p.forEach(function (q, i) {
+    if (i > 7 && o.stress && !SLOTS.some(function (m, k) { return k >= REAL && o.stress.c[k] && (m[0] === i || m[1] === i); })) return; // 沒蓋零力桿就沒有這個節點
     s += '<circle cx="' + q[0].toFixed(1) + '" cy="' + q[1].toFixed(1) + '" r="4.5" fill="#fbf5e6" stroke="#16302b" stroke-width="2.5"/>';
     if (!o.pos) s += '<text x="' + q[0] + '" y="' + (q[1] + (i < 5 ? 19 : -9)) + '" font-size="12" font-weight="900" fill="#16302b" text-anchor="middle">' + NODE_NAMES[i] + '</text>';
   });
   if (o.marks) Object.keys(o.marks).forEach(function (i) { // 誰投了哪一格：沿著桿件排小圓點
     var m = SLOTS[i], a = p[m[0]], c = p[m[1]], L = Math.hypot(c[0] - a[0], c[1] - a[1]), w = o.marks[i];
-    w.forEach(function (q, k) { var t = (i < 7 ? 0.7 : 0.75) + k * Math.min(9 / L, 0.22 / Math.max(1, w.length - 1)); s += '<circle cx="' + (a[0] + (c[0] - a[0]) * t).toFixed(1) + '" cy="' + (a[1] + (c[1] - a[1]) * t).toFixed(1) + '" r="6.5" fill="' + COLORS[q] + '" stroke="#fff" stroke-width="2"/>'; });
+    w.forEach(function (q, k) { var t = (i < 7 || i >= REAL ? 0.7 : 0.75) + k * Math.min(9 / L, 0.22 / Math.max(1, w.length - 1)); s += '<circle cx="' + (a[0] + (c[0] - a[0]) * t).toFixed(1) + '" cy="' + (a[1] + (c[1] - a[1]) * t).toFixed(1) + '" r="6.5" fill="' + COLORS[q] + '" stroke="#fff" stroke-width="2"/>'; });
   });
   if (o.truck) s += truck(o.truck[0], o.truck[1], o.truck[2]);
   // 螢幕矮的手機會裁掉下方的水面；卡車測試要看到掉下去，所以不裁
-  return '<svg viewBox="0 0 400 215" preserveAspectRatio="' + (o.stress ? 'xMidYMid meet' : 'xMidYMin slice') + '" role="img" aria-label="橋梁示意圖">' + s + '</svg>';
+  return '<svg viewBox="0 0 400 215" preserveAspectRatio="' + (o.stress ? 'xMidYMid meet' : 'xMidYMin slice') + tr('" role="img" aria-label="橋梁示意圖">', '" role="img" aria-label="Bridge diagram">') + s + '</svg>';
 }
 function nearest(ev, el) { // 點到的位置最靠近哪一格
   var r = el.getBoundingClientRect(), k = Math.max(r.width / 400, r.height / 215), x = (ev.clientX - r.left - (r.width - 400 * k) / 2) / k, y = (ev.clientY - r.top) / k, best = -1, bd = 24;
@@ -471,11 +510,9 @@ function nearest(ev, el) { // 點到的位置最靠近哪一格
   });
   return best;
 }
-var PULL = '<span><i class="tg-t">拉</i>受拉</span>', PUSH = '<span><i class="tg-c">壓</i>受壓</span>';
-function hintKey(toggle) { // toggle：右邊加一個顯示／隱藏的小按鈕
-  if (toggle && !hintOn) return '<div class="key"><span>受力提示已隱藏</span><button class="tg" id="hint">顯示</button></div>';
-  return '<div class="key">' + PULL + PUSH + '<span><b>★</b> 可能是關鍵梁</span>' + (toggle ? '<button class="tg" id="hint">隱藏</button>' : '') + '</div>';
-}
+function PULL() { return tr('<span><i class="tg-t">拉</i>受拉</span>', '<span><i class="tg-t">T</i>Tension</span>'); }
+function PUSH() { return tr('<span><i class="tg-c">壓</i>受壓</span>', '<span><i class="tg-c">C</i>Compression</span>'); }
+function hintKey() { return '<div class="key">' + (G && G.hints ? PULL() + PUSH() + tr('<span><i class="tg-t">0</i>零力桿</span>', '<span><i class="tg-t">0</i>Zero-force</span>') : '') + tr('<span><b>★</b> 可能是關鍵梁</span></div>', '<span><b>★</b> Could be the key beam</span></div>'); }
 function matIcon(m) {
   if (m === 'cable') return '<svg viewBox="0 0 80 26"><path d="M4 13q9-9 18 0t18 0 18 0 18 0" fill="none" stroke="#51707f" stroke-width="5"/><path d="M4 13q9 9 18 0t18 0 18 0 18 0" fill="none" stroke="#9db4bf" stroke-width="3"/></svg>';
   var beam = '<svg viewBox="0 0 80 26"><path d="M4 4h72v5H4zM4 17h72v5H4zM34 9h12v8H34z" fill="' + (m === 'steel' ? '#51707f' : '#a4491f') + '"/>';
@@ -485,67 +522,66 @@ function matIcon(m) {
 /* ---- 對話框 ---- */
 function dialog(h) { closeD(); var d = document.createElement('div'); d.className = 'dlg'; d.innerHTML = '<div class="st" role="dialog" aria-modal="true">' + h + '</div>'; document.body.appendChild(d); }
 function closeD() { var d = $('.dlg'); if (d) d.remove(); }
-var RULES = '<ol><li>輪到你時抽 3 張材料，選 1 張蓋上橋。</li><li>大家看得到<b>誰蓋了哪裡</b>，看不到用了<b>什麼材料</b>。</li><li>每回合結束會公布用了幾根生鏽樑。全隊投票決定<b>公費鋼樑</b>補在哪一格，那一格原本的材料會<b>當場公開</b>。</li><li>投票選一個人停工一回合。</li><li>3 回合後指認內鬼。抓對了，他蓋的會換成鋼樑，然後卡車上橋。</li></ol><p><b>鋼樑</b>能拉能壓；<b>鋼索</b>別放在「壓」的格子；<b>生鏽樑</b>都很弱。同一格玩家最多蓋 ' + FULL + ' 根，會一起分擔。工人也有約 ' + JUNK + '% 的機率 3 張全是生鏽樑。</p>';
-var KEYRULE = '<b>隱藏關鍵梁</b><p>受力最大的 4 格（標 ★）中，隨機 1 格是關鍵梁，只有內鬼知道是哪格。它一斷，整座橋就垮。</p><ul class="jobs"><li>先放了生鏽樑：要補 ' + RESCUE + ' 根公費鋼樑才救得回來。</li><li>先放了好材料：要再放 ' + RESCUE + ' 根生鏽樑才會壞，偷鋸也算 1 根。</li><li>最後就算抓到內鬼，關鍵梁也不會換成鋼樑。</li></ul>';
-var SCORERULE = '<b>計分</b><ul class="jobs"><li>橋撐住：每個工人 +' + SCORE.hold + '</li><li>橋垮了：內鬼 +' + SCORE.fall + '</li><li>每輪投對內鬼：那位工人 +' + SCORE.right + '</li><li>內鬼某一輪完全沒被投：內鬼 +' + SCORE.clean + '</li></ul><p>總分比工地主任（莊家）高就贏，同分不算，可以好幾個人同時贏。分數等遊戲結束才公布。</p>';
-function bossLine(i) { return '<p>' + (i === bossOf(G) ? '你是工地主任（莊家），大家都知道你是工人' : esc(G.names[bossOf(G)]) + ' 是工地主任（莊家），一定是工人') + '</p>'; }
-function jobList() { return '<b>職業和技能卡</b><p>每個人隨機抽一個公開的職業，跟是不是內鬼無關。輪到你時，蓋橋前可以先用一次技能，花的是全隊的經費。</p><ul class="jobs">' + Object.keys(JOBS).map(function (k) { var j = JOBS[k]; return '<li><b>' + j.job + '</b>：' + j.card + '（' + j.cost + ' 元' + '）<br>' + j.tip + '</li>'; }).join('') + '</ul><p>內鬼一定抽得到生鏽樑，還多一個專屬技能<b>偷鋸</b>：整局 ' + SAW + ' 次，把一根桿件鋸到快斷。偷鋸不花錢，也不佔用技能次數，可以跟職業技能一起用。每回合結束會公布有沒有人動手腳。</p>'; }
-function moreRules(cards) { return RULES + '<div class="note">' + KEYRULE + '</div><div class="note">' + SCORERULE + '</div>' + (cards ? '<div class="note">' + jobList() + '</div>' : ''); }
-function rules() { dialog('<h2>怎麼玩</h2><p>大家合力蓋橋，但有一個人是<b>內鬼</b>。開房間的人固定當工地主任，也就是莊家，他一定是工人。最後比積分，贏過莊家就贏。</p>' + moreRules(true) + '<button class="go" id="dc">知道了</button>'); on('#dc', closeD); }
+function RULES() { return tr('<ol><li>輪到你時抽 3 張材料，選 1 張蓋上橋。</li><li>大家看得到<b>誰蓋了哪裡</b>，看不到用了<b>什麼材料</b>。</li><li>每回合結束會公布用了幾根生鏽樑。全隊投票決定<b>公費鋼樑</b>補在哪一格，那一格原本的材料會<b>當場公開</b>。</li><li>投票選一個人停工一回合。</li><li>3 回合後指認內鬼。抓對了，他蓋的會換成鋼樑，然後卡車上橋。</li></ol><p><b>鋼樑</b>能拉能壓；<b>鋼索</b>別放在「壓」的格子；<b>生鏽樑</b>都很弱。同一格玩家最多蓋 ', '<ol><li>On your turn, draw 3 materials and build 1 of them on the bridge.</li><li>Everyone sees <b>who built where</b>, but not <b>what material</b> it was.</li><li>After each round you learn how many rusty beams were used. The team votes on where to add one free <b>team steel</b>, and everything already in that slot is <b>shown to everyone</b>.</li><li>Vote for one player to sit out the next round.</li><li>After 3 rounds, vote for the saboteur. If you are right, their beams are swapped for steel. Then the truck crosses.</li></ol><p><b>Steel beams</b> take tension and compression. <b>Cables</b> only take tension. <b>Rusty beams</b> are weak both ways. Players can build up to ') + FULL + tr(' 根，會一起分擔。工人也有約 ', ' beams in one slot, and those share the load. Even a worker has about a ') + JUNK + tr('% 的機率 3 張全是生鏽樑。</p><p>橋上有 4 根<b>零力桿</b>，受力是 0，蓋了等於白蓋。遊戲不會告訴你是哪 4 根，請自己找出來。</p>', '% chance of drawing 3 rusty beams.</p><p>The bridge has 4 <b>zero-force members</b>. They carry no load, so building there is a waste. The game will not tell you which 4. Find them yourself.</p>'); }
+function KEYRULE() { return tr('<b>隱藏關鍵梁</b><p>受力最大的 4 格（標 ★）中，隨機 1 格是關鍵梁，只有內鬼知道是哪格。它一斷，整座橋就垮。</p><ul class="jobs"><li>先放了生鏽樑：要補 ', '<b>The hidden key beam</b><p>One of the 4 most loaded slots (marked ★) is the key beam, picked at random. Only the saboteur knows which. If it breaks, the whole bridge falls.</p><ul class="jobs"><li>First beam there is rusty: it takes ') + RESCUE + tr(' 根公費鋼樑才救得回來。</li><li>先放了好材料：要再放 ', ' team steels to save it.</li><li>First beam there is good: it takes ') + RESCUE + tr(' 根生鏽樑才會壞，偷鋸也算 1 根。</li><li>最後就算抓到內鬼，關鍵梁也不會換成鋼樑。</li></ul>', ' more rusty beams to ruin it. A sawn beam counts as 1.</li><li>Even if you catch the saboteur, the key beam is not swapped for steel.</li></ul>'); }
+function SCORERULE() { return tr('<b>計分</b><ul class="jobs"><li>橋撐住：每個工人 +', '<b>Scoring</b><ul class="jobs"><li>Bridge holds: every worker +') + SCORE.hold + tr('</li><li>橋垮了：內鬼 +', '</li><li>Bridge falls: saboteur +') + SCORE.fall + tr('</li><li>每輪投對內鬼：那位工人 +', '</li><li>Each round you vote for the saboteur: you +') + SCORE.right + tr('</li><li>內鬼某一輪完全沒被投：內鬼 +', '</li><li>Each round nobody votes for the saboteur: saboteur +') + SCORE.clean + tr('</li></ul><p>總分要<b>高於</b>工地主任（莊家）才算贏，<b>同分算莊家贏</b>。可以好幾個人同時贏。分數等遊戲結束才公布。</p>', '</li></ul><p>You win only if your total is <b>higher</b> than the site manager\'s (the host). <b>A tie counts as a win for the host.</b> Several players can win at once. Scores are shown only at the end.</p>'); }
+function bossLine(i) { return '<p>' + (i === bossOf(G) ? tr('你是工地主任（莊家），大家都知道你是工人', 'You are the site manager (the host). Everyone knows you are a worker') : esc(G.names[bossOf(G)]) + tr(' 是工地主任（莊家），一定是工人', ' is the site manager (the host) and is always a worker')) + '</p>'; }
+function jobList() { return tr('<b>職業和技能卡</b><p>每個人隨機抽一個公開的職業，跟是不是內鬼無關。輪到你時，蓋橋前可以先用技能，每人每回合限一次，花的是全隊的經費。</p><ul class="jobs">', '<b>Jobs and skill cards</b><p>Everyone gets a random job that all players can see. It says nothing about who the saboteur is. On your turn you may use your skill before building, once per round. Skills are paid from the shared team budget.</p><ul class="jobs">') + Object.keys(JOBS).map(function (k) { var j = JOBS[k]; return '<li><b>' + j.job + tr('</b>：', '</b>: ') + j.card + tr('（', ' ($') + j.cost + tr(' 元', '') + tr('）<br>', ')<br>') + j.tip + '</li>'; }).join('') + tr('</ul><p>內鬼一定抽得到生鏽樑，還多一個專屬技能<b>偷鋸</b>：整局 ', '</ul><p>The saboteur always draws at least one rusty beam and also has a special skill, <b>Saw</b>: ') + SAW + tr(' 次，把一根桿件鋸到快斷。偷鋸不花錢，也不佔用技能次數，可以跟職業技能一起用。每回合結束會公布有沒有人動手腳。</p>', ' time per game, cut a beam almost through. It is free, does not use up the skill turn, and can be combined with the job skill. After each round everyone is told if something was sawn.</p>'); }
+function moreRules(cards) { return RULES() + '<div class="note">' + KEYRULE() + '</div><div class="note">' + SCORERULE() + '</div>' + (cards ? '<div class="note">' + jobList() + '</div>' : ''); }
+function rules() { dialog(tr('<h2>怎麼玩</h2><p>大家合力蓋橋，但有一個人是<b>內鬼</b>。開房間的人固定當工地主任，也就是莊家，他一定是工人。最後比總分，要<b>高於莊家</b>才算贏，<b>同分算莊家贏</b>。</p>', '<h2>How to play</h2><p>Build the bridge together, but one of you is the <b>saboteur</b>. Whoever opened the room is the site manager, called the host, and is always a worker. In the end, only a total <b>higher than the host\'s</b> wins. <b>A tie counts as a win for the host.</b></p>') + moreRules(true) + tr('<button class="go" id="dc">知道了</button>', '<button class="go" id="dc">Got it</button>')); on('#dc', closeD); }
 
 /* ---- 線索：檢查結果、每個人每回合蓋了什麼 ---- */
-var MARK = { steel: '鋼', cable: '索', rust: '鏽' };
+function MARK(m) { return { steel: tr('鋼', 'steel'), cable: tr('索', 'cable'), rust: tr('鏽', 'rust') }[m]; }
 function clues(i) { // 三個小格子：第 1、2、3 回合
   var h = '';
   for (var r = 0; r < ROUNDS; r++) {
     var c = '', clean = G.log[r] === 0;
     G.bridge.forEach(function (a, s) { a.forEach(function (q) {
       if (q.p !== i || q.r !== r) return;
-      if (q.seen) c += '<i class="chip ' + (q.mat === 'rust' ? 'bad' : 'good') + (q.seen === 2 ? ' mine' : '') + '">' + slotName(s) + ' ' + MARK[q.mat] + '</i>';
+      if (q.seen) c += '<i class="chip ' + (q.mat === 'rust' ? 'bad' : 'good') + (q.seen === 2 ? ' mine' : '') + '">' + slotName(s) + ' ' + MARK(q.mat) + '</i>';
       else c += '<i class="chip' + (clean ? ' good' : '') + '">' + slotName(s) + (clean ? ' ✓' : '') + '</i>'; // 這回合沒有生鏽樑，所以一定沒問題
     }); });
-    (G.gone || []).forEach(function (q) { if (q[1] === i && q[2] === r) c += '<i class="chip cut ' + (q[3] === 'rust' ? 'bad' : 'good') + '">' + slotName(q[0]) + ' ' + MARK[q[3]] + '</i>'; }); // 被拆掉的
-    if (!c && r <= G.round) c = '<i class="chip no">' + ((G.outs || [])[r] === i ? '停工' : '沒蓋') + '</i>';
+    if (!c && r <= G.round) c = '<i class="chip no">' + ((G.outs || [])[r] === i ? tr('停工', 'out') : tr('沒蓋', 'none')) + '</i>';
     h += '<span class="cell">' + c + '</span>';
   }
   return h;
 }
-function voteRow(i) { var b = i === bossOf(G); return '<button data-i="' + i + '"' + (b ? ' disabled class="see"' : '') + '>' + hat(COLORS[i]) + '<span>' + esc(G.names[i]) + (b ? '<small>工地主任</small>' : '') + '</span>' + clues(i) + '</button>'; }
-function clueHead() { var h = ''; for (var r = 0; r < ROUNDS; r++) h += '<i>' + (r > G.round ? '' : G.log[r] + ' 根') + '</i>'; return '<div class="chead"><span>每回合的生鏽樑</span>' + h + '</div>'; }
+function voteRow(i) { var b = i === bossOf(G); return '<button data-i="' + i + '"' + (b ? ' disabled class="see"' : '') + '>' + hat(COLORS[i]) + '<span>' + esc(G.names[i]) + (b ? tr('<small>工地主任</small>', '<small>Manager</small>') : '') + '</span>' + clues(i) + '</button>'; }
+function clueHead() { var h = ''; for (var r = 0; r < ROUNDS; r++) h += '<i>' + (r > G.round ? '' : G.log[r] + tr(' 根', '')) + '</i>'; return tr('<div class="chead"><span>每回合的生鏽樑</span>', '<div class="chead"><span>Rusty beams per round</span>') + h + '</div>'; }
 function clueText() { // 開會時的線索
   var all = G.log.reduce(function (a, b) { return a + b; }, 0), got = 0, out = (G.outs || [])[G.round], t = [];
   G.bridge.forEach(function (a) { a.forEach(function (q) { if (q.seen && q.mat === 'rust' && q.p >= 0) got++; }); });
-  if ((G.sawLog || [])[G.round]) t.push('有人偷鋸了 ' + G.sawLog[G.round] + ' 根桿件！');
-  if (all) t.push('到目前共 ' + all + ' 根，查到 ' + got + ' 根。');
-  if (out >= 0) t.push(G.names[out] + (G.log[G.round] ? '這回合停工，所以這回合的生鏽樑不是他蓋的。' : '停工的這回合，沒有出現生鏽樑。'));
+  if ((G.sawLog || [])[G.round]) t.push(tr('有人偷鋸了 ', 'Someone sawed ') + G.sawLog[G.round] + tr(' 根桿件！', ' beam! '));
+  if (all) t.push(tr('到目前共 ', 'Rusty beams so far: ') + all + tr(' 根，查到 ', ', found: ') + got + tr(' 根。', '. '));
+  if (out >= 0) t.push(G.names[out] + (G.log[G.round] ? tr('這回合停工，所以這回合的生鏽樑不是他蓋的。', ' sat out this round, so these rusty beams are not theirs. ') : tr('停工的這回合，沒有出現生鏽樑。', ' sat out this round, and no rusty beams appeared. ')));
   return t.join('');
 }
-function matName(f) { return MATS[f[1]].name + (f[2] ? '（被鋸過）' : ''); }
-function foundRow(f) { var weak = f[1] === 'rust' || f[2]; return '<li class="' + (weak ? 'bad' : '') + '">' + (f[0] < 0 ? '' : hat(COLORS[f[0]])) + '<b>' + (f[0] < 0 ? '公費鋼樑' : esc(G.names[f[0]])) + '</b><span class="flip">' + matIcon(f[1]) + '<strong>' + MATS[f[1]].name + '</strong>' + (f[2] ? '<em>被鋸過</em>' : '') + '</span></li>'; }
+function matName(f) { return MATS[f[1]].name + (f[2] ? tr('（被鋸過）', ' (sawn)') : ''); }
+function foundRow(f) { var weak = f[1] === 'rust' || f[2]; return '<li class="' + (weak ? 'bad' : '') + '">' + (f[0] < 0 ? '' : hat(COLORS[f[0]])) + '<b>' + (f[0] < 0 ? tr('公費鋼樑', 'Team steel') : esc(G.names[f[0]])) + '</b><span class="flip">' + matIcon(f[1]) + '<strong>' + MATS[f[1]].name + '</strong>' + (f[2] ? tr('<em>被鋸過</em>', '<em>sawn</em>') : '') + '</span></li>'; }
 function foundHTML(s, found) { // 公開的檢查結果
-  if (!found.length) return '<p>' + slotName(s) + ' 原本是空的，沒有東西可以檢查。</p>';
+  if (!found.length) return '<p>' + slotName(s) + tr(' 原本是空的，沒有東西可以檢查。</p>', ' was empty, so there was nothing to inspect.</p>');
   var bad = found.some(function (f) { return f[1] === 'rust'; }), saw = found.some(function (f) { return f[2]; });
-  return '<ul class="found">' + found.map(foundRow).join('') + '</ul><p>' + (saw ? '有人在這裡動過手腳！這不能怪原本蓋的人。' : '') + (bad ? '工人 3 張都抽到生鏽樑的機率約 ' + JUNK + '%，連續兩次約 ' + Math.round(JUNK * JUNK / 100) + '%。是真的沒得選，還是內鬼？' : saw ? '' : '這一格沒有問題。') + (KEYS.indexOf(s) >= 0 && G.bridge[s][0].mat === 'rust' ? '<b>這格先放了生鏽樑，如果它是關鍵梁，要補滿 ' + RESCUE + ' 根公費鋼樑才救得回來。</b>' : '') + '</p>';
+  return '<ul class="found">' + found.map(foundRow).join('') + '</ul><p>' + (saw ? tr('有人在這裡動過手腳！這不能怪原本蓋的人。', 'Someone tampered here! That is not the builder\'s fault. ') : '') + (bad ? tr('工人 3 張都抽到生鏽樑的機率約 ', 'The chance that a worker draws 3 rusty beams is about ') + JUNK + tr('%，連續兩次約 ', '%, and twice in a row about ') + Math.round(JUNK * JUNK / 100) + tr('%。是真的沒得選，還是內鬼？', '%. Bad luck, or the saboteur? ') : saw ? '' : tr('這一格沒有問題。', 'Nothing wrong with this slot. ')) + (KEYS.indexOf(s) >= 0 && G.bridge[s][0].mat === 'rust' ? tr('<b>這格先放了生鏽樑，如果它是關鍵梁，要補滿 ', '<b>The first beam here is rusty. If this is the key beam, it takes ') + RESCUE + tr(' 根公費鋼樑才救得回來。</b>', ' team steels to save it.</b>') : '') + '</p>';
 }
 // 自己偷看到的筆記
 function noteText(n) {
-  if (n.t === 'xray') return slotName(n.s) + '：' + n.found.map(function (f) { return (f[0] < 0 ? '公費' : G.names[f[0]]) + matName([f[0], f[2], f[3]]); }).join('、');
-  if (n.t === 'watch') return G.names[n.who] + '在 ' + slotName(n.s) + ' 蓋了' + MATS[n.mat].name;
-  if (n.t === 'saw') return '你偷鋸了 ' + slotName(n.s);
-  if (n.t === 'weak') return slotName(n.s) + ' 本來就很弱，不用鋸';
-  var f = n.s === undefined ? '' : slotName(n.s) + '（' + (n.F > 0 ? '受拉 ' : '受壓 ') + Math.abs(n.F) + ' kN）';
-  return '第 ' + (n.r + 1) + ' 回合試算：' + ({ mech: '結構不穩定，卡車一上去就垮', ok: '撐得住', part: f + '會斷，但橋還撐得住', fall: f + '會先斷，然後整座橋垮掉' })[n.v];
+  if (n.t === 'xray') return slotName(n.s) + tr('：', ': ') + n.found.map(function (f) { return (f[0] < 0 ? tr('公費', 'Team') : G.names[f[0]]) + tr('', ' – ') + matName([f[0], f[2], f[3]]); }).join(tr('、', ', '));
+  if (n.t === 'watch') return G.names[n.who] + tr('在 ', ' built on ') + slotName(n.s) + tr(' 蓋了', ': ') + MATS[n.mat].name;
+  if (n.t === 'saw') return tr('你偷鋸了 ', 'You sawed ') + slotName(n.s);
+  if (n.t === 'weak') return slotName(n.s) + tr(' 本來就很弱，不用鋸', ' is already weak, no need to saw it');
+  var f = n.s === undefined ? '' : slotName(n.s) + tr('（', ' (') + (n.F > 0 ? tr('受拉 ', 'tension ') : tr('受壓 ', 'compression ')) + Math.abs(n.F) + tr(' kN）', ' kN)');
+  return tr('第 ', 'Round ') + (n.r + 1) + tr(' 回合試算：', ' check: ') + ({ mech: tr('結構不穩定，卡車一上去就垮', 'unstable, it falls as soon as the truck drives on'), ok: tr('撐得住', 'it holds'), part: f + tr('會斷，但橋還撐得住', ' breaks, but the bridge still holds'), fall: f + tr('會先斷，然後整座橋垮掉', ' breaks first, then the whole bridge falls') })[n.v];
 }
 function noteDialog(n) {
-  var head = n.t === 'xray' ? slotName(n.s) + ' 的 X 光結果' : n.t === 'watch' ? '監視結果' : n.t === 'calc' ? '載重試算結果' : n.t === 'weak' ? '這格不用鋸' : '偷鋸完成';
-  var body = n.t === 'weak' ? '<p>' + slotName(n.s) + ' 的桿件本來就很弱了，可以換一格。這次沒有扣次數。</p>' : n.t === 'xray' ? '<ul class="found">' + n.found.map(function (f) { return foundRow([f[0], f[2], f[3]]); }).join('') + '</ul>' : n.t === 'saw' ? '<p>' + slotName(n.s) + ' 有一根桿件快斷了。這回合結束時大家會知道有人動手腳，但不知道是誰。</p>' : '<p class="say">' + esc(noteText(n)) + '</p>';
-  dialog('<h2>' + head + '</h2>' + body + (n.t === 'saw' || n.t === 'weak' ? '' : '<p>只有你看得到。要說實話還是說謊，由你決定。</p>') + '<button class="go" id="dc">知道了</button>');
+  var head = n.t === 'xray' ? slotName(n.s) + tr(' 的 X 光結果', ': X-ray result') : n.t === 'watch' ? tr('監視結果', 'Watch result') : n.t === 'calc' ? tr('載重試算結果', 'Load check result') : n.t === 'weak' ? tr('這格不用鋸', 'No need to saw this slot') : tr('偷鋸完成', 'Beam sawn');
+  var body = n.t === 'weak' ? '<p>' + slotName(n.s) + tr(' 的桿件本來就很弱了，可以換一格。這次沒有扣次數。</p>', ' is already very weak. Pick another slot. This did not use up your saw.</p>') : n.t === 'xray' ? '<ul class="found">' + n.found.map(function (f) { return foundRow([f[0], f[2], f[3]]); }).join('') + '</ul>' : n.t === 'saw' ? '<p>' + slotName(n.s) + tr(' 有一根桿件快斷了。這回合結束時大家會知道有人動手腳，但不知道是誰。</p>', ' now has a beam that is almost cut through. After this round everyone will know that something was sawn, but not by whom.</p>') : '<p class="say">' + esc(noteText(n)) + '</p>';
+  dialog('<h2>' + head + '</h2>' + body + (n.t === 'saw' || n.t === 'weak' ? '' : tr('<p>只有你看得到。要說實話還是說謊，由你決定。</p>', '<p>Only you can see this. Tell the truth or lie, it is up to you.</p>')) + tr('<button class="go" id="dc">知道了</button>', '<button class="go" id="dc">Got it</button>'));
   on('#dc', closeD); snd('turn');
 }
 // 按住才顯示的個人資料：身分、職業、筆記。浮層不擋手指，所以放開一定會關
 function peekHTML(i, mine) {
   var J = JOBS[(G.jobs || [])[i]], n = mine.notes || [];
-  return '<div class="stamp">' + (mine.spy ? '你是內鬼' : '你是工人') + '</div>' + (J ? '<p><b>' + J.job + '</b>：' + J.card + '（' + J.cost + ' 元' + '）</p>' : '') + (mine.spy ? '<p>關鍵梁是 <b>' + slotName(mine.key) + '</b>' + (G.cards ? '，偷鋸還剩 ' + mine.saws + ' 次' : '') + '</p>' : '') + (n.length ? '<ul>' + n.map(function (x) { return '<li>' + esc(noteText(x)) + '</li>'; }).join('') + '</ul>' : '');
+  return '<div class="stamp">' + (mine.spy ? tr('你是內鬼', 'You are the saboteur') : tr('你是工人', 'You are a worker')) + '</div>' + (J ? '<p><b>' + J.job + tr('</b>：', '</b>: ') + J.card + tr('（', ' ($') + J.cost + tr(' 元', '') + tr('）</p>', ')</p>') : '') + (mine.spy ? tr('<p>關鍵梁是 <b>', '<p>The key beam is <b>') + slotName(mine.key) + '</b>' + (G.cards ? tr('，偷鋸還剩 ', ', saws left: ') + mine.saws + tr(' 次', '') : '') + '</p>' : '') + (n.length ? '<ul>' + n.map(function (x) { return '<li>' + esc(noteText(x)) + '</li>'; }).join('') + '</ul>' : '');
 }
 function peekOn(b, html) {
   function close() { var d = $('.peekbox'); if (d) d.remove(); }
@@ -554,10 +590,10 @@ function peekOn(b, html) {
 
 /* ---- 身分卡：按住才看得到 ---- */
 function roleCard(el, spy, seen, key) {
-  function close() { el.className = 'role'; el.innerHTML = '<h2>按住這裡看身分</h2><p>放開就會蓋住</p>'; }
+  function close() { el.className = 'role'; el.innerHTML = tr('<h2>按住這裡看身分</h2><p>放開就會蓋住</p>', '<h2>Hold here to see your role</h2><p>It hides when you let go</p>'); }
   function open(e) {
     e.preventDefault(); el.className = 'role' + (spy ? ' spy' : '');
-    el.innerHTML = spy ? '<div class="stamp">你是內鬼</div><p>關鍵梁是 <b>' + slotName(key) + '</b>，只有你知道。讓它壞掉，橋就會垮。你每次一定會抽到生鏽樑，記得裝作運氣不好。</p>' : '<div class="stamp">你是工人</div><p>讓卡車平安過橋，並投票找出內鬼。小心標 ★ 的格子，其中一格是關鍵梁。</p>';
+    el.innerHTML = spy ? tr('<div class="stamp">你是內鬼</div><p>關鍵梁是 <b>', '<div class="stamp">You are the saboteur</div><p>The key beam is <b>') + slotName(key) + tr('</b>，只有你知道。讓它壞掉，橋就會垮。你每次一定會抽到生鏽樑，記得裝作運氣不好。</p>', '</b>, and only you know. Ruin it and the bridge falls. You always draw at least one rusty beam, so act unlucky.</p>') : tr('<div class="stamp">你是工人</div><p>讓卡車平安過橋，並投票找出內鬼。小心標 ★ 的格子，其中一格是關鍵梁。</p>', '<div class="stamp">You are a worker</div><p>Get the truck across and vote out the saboteur. Watch the ★ slots: one of them is the key beam.</p>');
     if (seen) seen();
   }
   hold(el, open, close); close();
@@ -576,30 +612,30 @@ function buildScreen(o) {
   show(o.top + '<div class="split"><div class="scene crop" id="sc"></div><div class="panel"><div id="key"></div>' + (J ? '<button class="skill" id="sk"></button>' : '') + '<div class="cards">' + hand.map(function (m, k) { return '<button class="card" data-k="' + k + '">' + matIcon(m) + '<strong>' + MATS[m].name + '</strong><span>' + MATS[m].tip + '</span></button>'; }).join('') + '</div><p id="msg" aria-live="polite"></p><div class="sp"></div><div class="dock"><button class="go" id="ok" disabled></button></div></div></div>');
   function draw() {
     if (!$('#ok') || !$('.cards')) return;
-    $('#sc').innerHTML = scene({ hint: hintOn && !aim, sel: aim ? aim.s : sel, note: noteLines() });
-    $('#key').innerHTML = hintKey(true); on('#hint', function () { hintOn = !hintOn; draw(); });
+    $('#sc').innerHTML = scene({ hint: !aim, sel: aim ? aim.s : sel, note: noteLines() });
+    $('#key').innerHTML = hintKey();
     document.querySelectorAll('.card').forEach(function (c, k) { c.classList.toggle('on', k === card && !aim); c.disabled = sent || !!aim; });
-    if (J) $('#sk').innerHTML = aim ? '<b>取消</b><span>先不用技能</span>' : '<b>' + J.card + '</b><span>' + (G.used ? '這次用過了' : '花 ' + J.cost + ' 元，全隊剩 ' + G.money + ' 元') + '</span>';
+    if (J) $('#sk').innerHTML = aim ? tr('<b>取消</b><span>先不用技能</span>', '<b>Cancel</b><span>Do not use the skill</span>') : '<b>' + J.card + '</b><span>' + (G.used ? tr('這回合用過了', 'Used this round') : tr('花 ', 'Costs $') + J.cost + tr(' 元，全隊剩 ', ', team has $') + G.money + tr(' 元', '')) + '</span>';
     if (aim) {
-      var what = aim.k === 'saw' ? '偷鋸' : J.card;
-      $('#msg').textContent = aim.bad || (aim.s < 0 ? '點橋上的一格，選擇要' + what + '的地方' : what + ' ' + slotName(aim.s) + builders(aim.s));
-      $('#ok').textContent = aim.s < 0 ? '選一格' : what + ' ' + slotName(aim.s); $('#ok').disabled = aim.s < 0;
+      var what = aim.k === 'saw' ? tr('偷鋸', 'Saw') : J.card;
+      $('#msg').textContent = aim.bad || (aim.s < 0 ? tr('點橋上的一格，選擇要', 'Tap a slot on the bridge to use: ') + what + tr('的地方', '') : what + ' ' + slotName(aim.s) + builders(aim.s));
+      $('#ok').textContent = aim.s < 0 ? tr('選一格', 'Pick a slot') : what + ' ' + slotName(aim.s); $('#ok').disabled = aim.s < 0;
       return;
     }
-    $('#msg').textContent = sent ? '送出中' : say || (card < 0 ? '先選一張材料' : sel < 0 ? '再點橋上的一格' : '把' + MATS[hand[card]].name + '蓋在 ' + slotName(sel) + (G.bridge[sel].length ? '（加強原有桿件）' : ''));
-    $('#ok').textContent = '蓋下去'; $('#ok').disabled = sent || card < 0 || sel < 0;
+    $('#msg').textContent = sent ? tr('送出中', 'Sending') : say || (card < 0 ? tr('先選一張材料', 'Pick a material first') : sel < 0 ? tr('再點橋上的一格', 'Now tap a slot on the bridge') : tr('把', 'Build ') + MATS[hand[card]].name + tr('蓋在 ', ' on ') + slotName(sel) + (G.bridge[sel].length ? tr('（加強原有桿件）', ' (reinforce)') : ''));
+    $('#ok').textContent = tr('蓋下去', 'Build it'); $('#ok').disabled = sent || card < 0 || sel < 0;
   }
   function use(a) { a.t = 'skill'; aim = null; closeD(); o.skill(a); draw(); }
   function openSkill() {
-    var mine = o.mine(), why = G.used ? '這次已經用過技能了。' : G.money < J.cost ? '全隊的經費不夠了。' : '';
-    dialog('<h2>' + J.job + '：' + J.card + '</h2><p>' + J.tip + '</p><p>' + (why || '花 ' + J.cost + ' 元，全隊還剩 ' + G.money + ' 元。') + '</p><button class="go" id="du"' + (why ? ' disabled' : '') + '>使用</button>' + (mine.saws > 0 ? '<button class="ghost" id="ds">專屬技能：偷鋸（不佔次數，還有 ' + mine.saws + ' 次）<br>關鍵梁是 ' + slotName(mine.key) + '</button>' : '') + '<button class="ghost" id="dc">先不用</button>');
+    var mine = o.mine(), why = G.used ? tr('這回合已經用過技能了。', 'You have already used your skill this round.') : G.money < J.cost ? tr('全隊的經費不夠了。', 'The team budget is too low.') : '';
+    dialog('<h2>' + J.job + tr('：', ': ') + J.card + '</h2><p>' + J.tip + '</p><p>' + (why || tr('花 ', 'Costs $') + J.cost + tr(' 元，全隊還剩 ', '. Team budget: $') + G.money + tr(' 元。', '.')) + '</p><button class="go" id="du"' + (why ? ' disabled' : '') + tr('>使用</button>', '>Use it</button>') + (mine.saws > 0 ? tr('<button class="ghost" id="ds">專屬技能：偷鋸（不佔次數，還有 ', '<button class="ghost" id="ds">Special skill: Saw (free action, ') + mine.saws + tr(' 次）<br>關鍵梁是 ', ' left)<br>Key beam: ') + slotName(mine.key) + '</button>' : '') + tr('<button class="ghost" id="dc">先不用</button>', '<button class="ghost" id="dc">Not now</button>'));
     on('#dc', closeD); on('#ds', function () { closeD(); aim = { k: 'saw', s: -1 }; draw(); });
     on('#du', function () {
       if (J.aim === 'slot') { closeD(); aim = { k: 'job', s: -1 }; draw(); return; }
       if (!J.aim) { use({ k: 'job' }); return; }
       var key = G.jobs[o.me], list = G.names.map(function (n, i) { return i; }).filter(function (i) { return key === 'extra' ? i !== G.out : i !== o.me && hLater(G, i); });
-      dialog('<h2>' + J.card + '：選一個人</h2>' + (list.length ? '<div class="who">' + list.map(function (i) { return '<button data-i="' + i + '">' + hat(COLORS[i]) + '<span>' + esc(G.names[i]) + (i === o.me ? '（你）' : '') + '</span></button>'; }).join('') + '</div>' : '<p>這局已經沒有人之後還會蓋橋了。</p>') + '<button class="ghost" id="dc">取消</button>');
-      on('#dc', closeD); document.querySelectorAll('.dlg .who button').forEach(function (b) { b.onclick = function () { var i = +b.dataset.i; say = key === 'extra' ? '已經請' + (i === o.me ? '自己' : G.names[i]) + '加班' : key === 'order' ? '已經幫' + G.names[i] + '訂好鋼樑' : '開始監視' + G.names[i] + '，他蓋橋後會告訴你'; use({ k: 'job', who: i }); }; });
+      dialog('<h2>' + J.card + tr('：選一個人</h2>', ': pick a player</h2>') + (list.length ? '<div class="who">' + list.map(function (i) { return '<button data-i="' + i + '">' + hat(COLORS[i]) + '<span>' + esc(G.names[i]) + (i === o.me ? tr('（你）', ' (you)') : '') + '</span></button>'; }).join('') + '</div>' : tr('<p>這局已經沒有人之後還會蓋橋了。</p>', '<p>Nobody will build again in this game.</p>')) + tr('<button class="ghost" id="dc">取消</button>', '<button class="ghost" id="dc">Cancel</button>'));
+      on('#dc', closeD); document.querySelectorAll('.dlg .who button').forEach(function (b) { b.onclick = function () { var i = +b.dataset.i; say = key === 'extra' ? tr('已經請', 'Overtime for ') + (i === o.me ? tr('自己', 'yourself') : G.names[i]) + tr('加班', '') : key === 'order' ? tr('已經幫', 'Steel ordered for ') + G.names[i] + tr('訂好鋼樑', '') : tr('開始監視', 'Watching ') + G.names[i] + tr('，他蓋橋後會告訴你', '. You will see what they build'); use({ k: 'job', who: i }); }; });
     });
   }
   on('#sk', function () { if (sent) return; if (aim) { aim = null; draw(); } else openSkill(); });
@@ -610,45 +646,43 @@ function buildScreen(o) {
     snd('tap');
     if (aim) {
       var ok = G.bridge[s].some(function (q) { return q.p >= 0 || aim.k === 'saw'; });
-      aim.s = ok ? s : -1; aim.bad = ok ? '' : slotName(s) + (G.bridge[s].length ? ' 只有公費鋼樑' : ' 是空的') + '，換一格'; draw(); return;
+      aim.s = ok ? s : -1; aim.bad = ok ? '' : slotName(s) + (G.bridge[s].length ? tr(' 只有公費鋼樑', ' only has team steel') : tr(' 是空的', ' is empty')) + tr('，換一格', ', pick another'); draw(); return;
     }
-    if (isFull(G.bridge[s])) { $('#msg').textContent = slotName(s) + ' 已經蓋滿 ' + FULL + ' 根'; return; }
+    if (isFull(G.bridge[s])) { $('#msg').textContent = slotName(s) + tr(' 已經蓋滿 ', ' is full (') + FULL + tr(' 根', ' beams)'); return; }
     sel = s; say = ''; draw(); if (o.select) o.select(s);
   };
   on('#ok', function () { if (aim) { use({ k: aim.k, s: aim.s }); return; } sent = true; draw(); snd('put'); o.place(card, sel); });
   draw();
   return { draw: draw };
 }
-function jobCard(i) { var J = JOBS[(G.jobs || [])[i]]; return J ? '<div class="job"><b>你的職業：' + J.job + '</b><p><b>' + J.card + '</b>（' + J.cost + ' 元' + '）' + J.tip + '</p></div>' : ''; }
+function jobCard(i) { var J = JOBS[(G.jobs || [])[i]]; return J ? tr('<div class="job"><b>你的職業：', '<div class="job"><b>Your job: ') + J.job + '</b><p><b>' + J.card + tr('</b>（', '</b> ($') + J.cost + tr(' 元', '') + tr('）', ') ') + J.tip + '</p></div>' : ''; }
 // 大家都看得到的動態
 function evText(e) {
-  var me = R ? R.me : -1, nm = function (i) { return i < 0 ? '公費' : i === me ? '你' : G.names[i]; };
-  if (e.t === 'put') return nm(e.p) + '蓋在 ' + slotName(e.s);
-  if (e.t === 'skip') return nm(e.p) + '時間到，這次沒有蓋';
-  if (e.t === 'nosteel') return '沒有人選位置，公費鋼樑作廢';
+  var me = R ? R.me : -1, nm = function (i) { return i < 0 ? tr('公費', 'Team steel') : i === me ? tr('你', 'You') : G.names[i]; };
+  if (e.t === 'put') return nm(e.p) + tr('蓋在 ', ' built on ') + slotName(e.s);
+  if (e.t === 'skip') return nm(e.p) + tr('時間到，這次沒有蓋', ' ran out of time and built nothing');
+  if (e.t === 'nosteel') return tr('沒有人選位置，公費鋼樑作廢', 'Nobody picked a slot, so the team steel is lost');
   if (e.t === 'steel') {
     var bad = e.found.filter(function (f) { return f[1] === 'rust'; }).map(function (f) { return nm(f[0]); }), saw = e.found.some(function (f) { return f[2]; });
-    return '公費鋼樑補在 ' + slotName(e.s) + '，' + (bad.length ? '查到' + bad.join('、') + '的生鏽樑' : saw ? '查到被鋸過的桿件' : e.found.length ? '檢查沒問題' : '那格原本是空的');
+    return tr('公費鋼樑補在 ', 'Team steel added to ') + slotName(e.s) + tr('，', ': ') + (bad.length ? tr('查到', 'rusty beam found, built by ') + bad.join(tr('、', ', ')) + tr('的生鏽樑', '') : saw ? tr('查到被鋸過的桿件', 'a sawn beam was found') : e.found.length ? tr('檢查沒問題', 'nothing wrong') : tr('那格原本是空的', 'the slot was empty'));
   }
-  var a = nm(e.p), b = e.who === undefined ? '' : e.who === e.p ? '自己' : nm(e.who);
-  if (e.k === 'xray') return a + '用 X 光檢查了 ' + slotName(e.s);
-  if (e.k === 'calc') return a + '做了一次載重試算';
-  if (e.k === 'watch') return a + '開始監視' + b;
-  if (e.k === 'order') return a + '幫' + b + '訂了鋼樑';
-  if (e.k === 'extra') return a + '讓' + b + '加班一次';
-  return a + '拆掉 ' + slotName(e.s) + ' 的' + matName(e.found[0]) + '，那是' + nm(e.found[0][0]) + '蓋的';
+  var a = nm(e.p), b = e.who === undefined ? '' : e.who === e.p ? tr('自己', e.p === me ? 'yourself' : 'themselves') : nm(e.who).replace(/^You$/, 'you');
+  if (e.k === 'xray') return a + tr('用 X 光檢查了 ', ' X-rayed ') + slotName(e.s);
+  if (e.k === 'calc') return a + tr('做了一次載重試算', ' ran a load check');
+  if (e.k === 'watch') return a + tr('開始監視', ' started watching ') + b;
+  if (e.k === 'order') return a + tr('幫', ' ordered steel for ') + b + tr('訂了鋼樑', '');
+  return a + tr('讓', ' gave overtime to ') + b + tr('加班一次', '');
 }
-function stripDialog(e) { dialog('<h2>拆掉 ' + slotName(e.s) + ' 的一根</h2><ul class="found">' + e.found.map(foundRow).join('') + '</ul><p>這個結果大家都看得到。</p><button class="go" id="dc">知道了</button>'); on('#dc', closeD); snd('snap'); }
-function noteLines() { return ['卡車 ' + G.W + ' kN'].concat(G.cards ? ['經費 ' + G.money + ' 元'] : []); }
-function stableText() { return isStable(countsOf(G.bridge)) ? '結構目前穩定，強度夠不夠還不知道。' : '結構還不穩定，現在上橋一定垮，要補上空格圍成三角形。'; }
-function builders(s) { var a = G.bridge[s].filter(function (q) { return q.p >= 0; }).map(function (q) { return G.names[q.p]; }); var f = G.bridge[s].length - a.length; return (a.length ? '，原本由 ' + a.join('、') + ' 蓋的' : '') + (f ? '，已有 ' + f + ' 根公費鋼樑' : ''); }
+function noteLines() { return [tr('卡車 ', 'Truck ') + G.W + ' kN'].concat(G.cards ? [tr('經費 ', 'Budget $') + G.money + tr(' 元', '')] : []); }
+function stableText() { return isStable(countsOf(G.bridge)) ? tr('結構目前穩定，強度夠不夠還不知道。', 'The structure is stable for now. Whether it is strong enough is unknown. ') : tr('結構還不穩定，現在上橋一定垮，要補上空格圍成三角形。', 'The structure is still unstable and would fall right now. Fill the gaps to form triangles. '); }
+function builders(s) { var a = G.bridge[s].filter(function (q) { return q.p >= 0; }).map(function (q) { return G.names[q.p]; }), f0 = a.length; a = a.filter(function (x, k) { return a.indexOf(x) === k; }); var f = G.bridge[s].length - f0; return (a.length ? tr('，原本由 ', ', built by ') + a.join(tr('、', ', ')) + tr(' 蓋的', '') : '') + (f ? tr('，已有 ', ', team steel: ') + f + tr(' 根公費鋼樑', '') : ''); }
 
 /* ---- 卡車過橋動畫。畫面上要先有 #sc 和 #msg ---- */
-var TEST_KEY = '<div class="key">' + PULL + PUSH + '<span>顏色越深越吃力，橘色快斷了</span></div>';
+function TEST_KEY() { return '<div class="key">' + PULL() + PUSH() + tr('<span>顏色越深越吃力，橘色快斷了</span></div>', '<span>Darker means more load, orange is about to break</span></div>'); }
 function runTruck(done) {
   var T = G.T = runTest(G.bridge, G.W, G.key), b = G.bridge, k = 0, last = 0, wait = 0;
   $('#sc').innerHTML = scene({ stress: { F: null, c: countsOf(b) }, truck: [OX, OY - 3, 0] });
-  function end() { if (T.ok) { snd('win'); $('#msg').textContent = '過橋成功！'; } done(); }
+  function end() { if (T.ok) { snd('win'); $('#msg').textContent = tr('過橋成功！', 'Made it across!'); } done(); }
   function fr(t) {
     if (!last) last = t;
     if (t < wait) { raf = requestAnimationFrame(fr); return; }
@@ -657,11 +691,11 @@ function runTruck(done) {
       var f = T.frames[k++];
       if (!f) { if (T.ok) end(); else collapse(T, end); return; }
       $('#sc').innerHTML = scene({ stress: f, truck: [OX + f.x * U, OY - 3, 0] });
-      if (f.brk !== undefined) { $('#msg').textContent = '啪！' + (f.brk === G.key ? '關鍵梁 ' : '') + slotName(f.brk) + ' 斷了'; snd('snap'); buzz(80); wait = t + 900; }
+      if (f.brk !== undefined) { $('#msg').textContent = tr('啪！', 'Snap! ') + (f.brk === G.key ? tr('關鍵梁 ', 'Key beam ') : '') + slotName(f.brk) + tr(' 斷了', ' broke'); snd('snap'); buzz(80); wait = t + 900; }
       else if (f.F && k % 6 === 0) {
         var w = -1, r = 0;
         f.F.forEach(function (q, i) { if (!f.c[i]) return; var z = Math.abs(q) / (capacity(b[i], q, i === G.key) || 1); if (z > r) { r = z; w = i; } });
-        if (w >= 0) $('#msg').textContent = '最吃力：' + slotName(w) + (f.F[w] > 0 ? ' 受拉 ' : ' 受壓 ') + Math.abs(f.F[w]).toFixed(0) + ' kN（' + Math.round(r * 100) + '%）';
+        if (w >= 0) $('#msg').textContent = tr('最吃力：', 'Most loaded: ') + slotName(w) + (f.F[w] > 0 ? tr(' 受拉 ', ' tension ') : tr(' 受壓 ', ' compression ')) + Math.abs(f.F[w]).toFixed(0) + tr(' kN（', ' kN (') + Math.round(r * 100) + tr('%）', '%)');
       }
     }
     raf = requestAnimationFrame(fr);
@@ -671,11 +705,11 @@ function runTruck(done) {
 function collapse(T, done) {
   var lf = T.frames[T.frames.length - 1], c = lf.c.slice();
   if (lf.brk !== undefined) c[lf.brk] = 0;
-  var p = [0, 1, 2, 3, 4, 5, 6, 7].map(px), o = p.map(function (a) { return a.slice(); }), gap = Math.min(3, Math.floor(T.x / 4)), L = [];
+  var p = NODES.map(function (_, i) { return i; }).map(px), o = p.map(function (a) { return a.slice(); }), gap = Math.min(3, Math.floor(T.x / 4)), L = [];
   DECK.forEach(function (d, i) { if (i !== gap) L.push(d); });
   SLOTS.forEach(function (d, i) { if (c[i]) L.push(d); });
   var len = L.map(function (d) { return Math.hypot(p[d[0]][0] - p[d[1]][0], p[d[0]][1] - p[d[1]][1]); }), tx = OX + T.x * U, ty = OY - 3, vy = 0, rot = 0, n = 0, prev = 0;
-  $('#msg').textContent = '橋垮了！'; snd('crash'); buzz([200, 60, 300]);
+  $('#msg').textContent = tr('橋垮了！', 'The bridge fell!'); snd('crash'); buzz([200, 60, 300]);
   var stress = { F: SLOTS.map(function () { return 0; }), c: c };
   function step(t) {
     if (t - prev < 14) { raf = requestAnimationFrame(step); return; } // 高更新率螢幕也維持一樣的速度
@@ -691,121 +725,126 @@ function collapse(T, done) {
 
 /* ---- 結果頁 ---- */
 function pointsOf(i, ok) { // 這個人的分數和理由
-  var a = i === G.spy ? [[!ok, '橋垮了', SCORE.fall], [G.clean, G.clean + ' 輪沒被投', G.clean * SCORE.clean]] : [[ok, '橋撐住', SCORE.hold], [G.right[i], '投對 ' + G.right[i] + ' 次', G.right[i] * SCORE.right]];
+  var a = i === G.spy ? [[!ok, tr('橋垮了', 'bridge fell'), SCORE.fall], [G.clean, G.clean + tr(' 輪沒被投', ' round(s) without a vote'), G.clean * SCORE.clean]] : [[ok, tr('橋撐住', 'bridge held'), SCORE.hold], [G.right[i], tr('投對 ', '') + G.right[i] + tr(' 次', ' right vote(s)'), G.right[i] * SCORE.right]];
   a = a.filter(function (x) { return x[0]; });
   return { sum: a.reduce(function (s, x) { return s + x[2]; }, 0), why: a.map(function (x) { return x[1] + ' +' + x[2]; }) };
 }
 function keyStory() { // 關鍵梁發生了什麼事
   var a = G.bridge[G.key], fix = a.filter(function (q) { return q.p < 0 && !isWeak(q); }).length, bad = a.filter(isWeak).length;
-  if (!a.length) return '這一格到最後都沒有人蓋。';
-  if (a[0].mat === 'rust') return '一開始就放了生鏽樑，補了 ' + fix + ' 根公費鋼樑，' + (fix >= RESCUE ? '救回來了。' : '不夠 ' + RESCUE + ' 根，沒救回來。');
-  if (bad >= RESCUE) return '先放了好材料，但後來有 ' + bad + ' 根生鏽或被鋸' + (fix >= RESCUE ? '，靠公費鋼樑救回來了。' : '，所以壞了。');
-  return '先放了好材料，' + (bad ? '內鬼只差 1 根就能破壞。' : '沒有人動手腳。');
+  if (!a.length) return tr('這一格到最後都沒有人蓋。', 'Nobody ever built in this slot.');
+  if (a[0].mat === 'rust') return tr('一開始就放了生鏽樑，補了 ', 'The first beam there was rusty. Team steel added: ') + fix + tr(' 根公費鋼樑，', '. ') + (fix >= RESCUE ? tr('救回來了。', 'It was saved.') : tr('不夠 ', 'It needed ') + RESCUE + tr(' 根，沒救回來。', ', so it was lost.'));
+  if (bad >= RESCUE) return tr('先放了好材料，但後來有 ', 'The first beam was good, but later ') + bad + tr(' 根生鏽或被鋸', ' beams there were rusty or sawn') + (fix >= RESCUE ? tr('，靠公費鋼樑救回來了。', ', and team steel saved it.') : tr('，所以壞了。', ', so it was ruined.'));
+  return tr('先放了好材料，', 'The first beam was good. ') + (bad ? tr('內鬼只差 1 根就能破壞。', 'One more rusty beam would have ruined it.') : tr('沒有人動手腳。', 'Nobody ruined it.'));
+}
+function zeroStory() { // 誰蓋了零力桿
+  var who = {}, a = [];
+  G.orig.slice(REAL).forEach(function (x) { x.forEach(function (q) { if (q.p >= 0) (who[q.p] = who[q.p] || []).push(q); }); });
+  Object.keys(who).forEach(function (i) { a.push(esc(G.names[i]) + ' ' + who[i].length + tr(' 根', ' beam(s)') + (who[i].every(isWeak) ? tr('（丟生鏽樑，聰明）', ' (dumped rusty beams, smart)') : tr('（浪費了好材料）', ' (wasted good material)'))); });
+  return tr('I 點和 J 點都只接兩根不在同一直線上的桿件，又沒有外力，所以這兩根的力都是 0。', 'Joints I and J each connect only two members that are not in line, with no outside load. So both members carry zero force. ') + (a.length ? tr('蓋在這裡的人：', 'Built here: ') + a.join(tr('、', ', ')) + tr('。', '.') : tr('這局沒有人上當。', 'Nobody fell for it this time.'));
 }
 function resultHTML(buttons, me) {
   var T = G.T, why;
-  if (T.ok) why = '每根桿件受到的力都沒超過極限。' + (T.breaks.length ? '雖然斷了 ' + T.breaks.map(function (b) { return slotName(b.slot); }).join('、') + '，剩下的桿件還是穩定的，接手了它的力。' : '');
+  if (T.ok) why = tr('每根桿件受到的力都沒超過極限。', 'No member was loaded beyond its limit. ') + (T.breaks.length ? tr('雖然斷了 ', 'These broke: ') + T.breaks.map(function (b) { return slotName(b.slot); }).join(tr('、', ', ')) + tr('，剩下的桿件還是穩定的，接手了它的力。', '. The rest was still stable and took over the load.') : '');
   else if (T.mech) {
     var u = {}, m = 0;
     DECK.forEach(function (d) { u[d[0]] = u[d[1]] = 1; m++; });
-    SLOTS.forEach(function (d, i) { if (G.bridge[i].length) { m++; u[d[0]] = u[d[1]] = 1; } });
+    SLOTS.forEach(function (d, i) { if (i < REAL && G.bridge[i].length) { m++; u[d[0]] = u[d[1]] = 1; } });
     var j = Object.keys(u).length;
-    why = '不是材料不夠強，是結構不穩定。平面桁架有 j 個節點，至少要 2j − 3 根桿件。這座橋 j = ' + j + '，需要 ' + (2 * j - 3) + ' 根，實際有 ' + m + ' 根' + (m >= 2 * j - 3 ? '，數量夠了但排列沒有圍成三角形。' : '。');
-  } else { var b = T.breaks[0]; if (T.key) b = T.breaks[T.breaks.length - 1]; why = (T.key ? '關鍵梁 ' + slotName(b.slot) + ' 斷了，整座橋跟著垮：它' : '先斷的是 ' + slotName(b.slot) + '：它') + (b.F > 0 ? '受拉 ' : '受壓 ') + Math.abs(b.F).toFixed(1) + ' kN，但' + (b.F > 0 ? '抗拉' : '抗壓') + '極限只有 ' + b.cap + ' kN（' + (b.slot === G.key && keyBad(G.bridge[b.slot]) ? '關鍵梁已經壞了' : G.bridge[b.slot].map(function (q) { return matName([0, q.mat, q.saw]); }).join('加')) + '）。'; }
+    why = tr('不是材料不夠強，是結構不穩定。平面桁架有 j 個節點，至少要 2j − 3 根桿件。這座橋 j = ', 'The material was not the problem. The structure was unstable. A plane truss with j joints needs at least 2j − 3 members. This bridge has j = ') + j + tr('，需要 ', ', so it needs ') + (2 * j - 3) + tr(' 根，實際有 ', ' members, but it has ') + m + tr(' 根', '') + (m >= 2 * j - 3 ? tr('，數量夠了但排列沒有圍成三角形。', '. That is enough, but they do not form triangles.') : tr('。', '.'));
+  } else { var b = T.breaks[0]; if (T.key) b = T.breaks[T.breaks.length - 1]; why = (T.key ? tr('關鍵梁 ', 'The key beam ') + slotName(b.slot) + tr(' 斷了，整座橋跟著垮：它', ' broke and the whole bridge fell. It was in ') : tr('先斷的是 ', 'First to break: ') + slotName(b.slot) + tr('：它', '. It was in ')) + (b.F > 0 ? tr('受拉 ', 'tension, ') : tr('受壓 ', 'compression, ')) + Math.abs(b.F).toFixed(1) + tr(' kN，但', ' kN, but its ') + (b.F > 0 ? tr('抗拉', 'tension') : tr('抗壓', 'compression')) + tr('極限只有 ', ' limit is only ') + b.cap + tr(' kN（', ' kN (') + (b.slot === G.key && keyBad(G.bridge[b.slot]) ? tr('關鍵梁已經壞了', 'the key beam was ruined') : G.bridge[b.slot].map(function (q) { return matName([0, q.mat, q.saw]); }).join(tr('加', ' + '))) + tr('）。', ').'); }
   var list = G.names.map(function (n, i) {
     var a = [];
     G.orig.forEach(function (x, s) { x.forEach(function (q) { if (q.p === i) a.push(slotName(s) + ' ' + matName([i, q.mat, q.saw])); }); });
-    (G.gone || []).forEach(function (q) { if (q[1] === i) a.push(slotName(q[0]) + ' ' + MATS[q[3]].name + '（被拆掉）'); });
-    return '<li><i class="dot" style="background:' + COLORS[i] + '"></i><b>' + esc(n) + (i === me ? '（你）' : '') + '</b><span>' + (a.join('、') || '沒有施工') + (G.caught && i === G.spy ? '，被抓到後換成鋼樑' : '') + '</span></li>';
+    return '<li><i class="dot" style="background:' + COLORS[i] + '"></i><b>' + esc(n) + (i === me ? tr('（你）', ' (you)') : '') + '</b><span>' + (a.join(tr('、', ', ')) || tr('沒有施工', 'built nothing')) + (G.caught && i === G.spy ? tr('，被抓到後換成鋼樑', '. Swapped for steel after being caught') : '') + '</span></li>';
   }).join('');
   // 計分：總分比莊家（工地主任）高就贏，同分不算
   var P = G.names.map(function (n, i) { return pointsOf(i, T.ok); }), host = P[0].sum;
-  var word = function (i) { return !i ? '莊家' : P[i].sum > host ? '贏過莊家' : P[i].sum === host ? '同分，不算贏' : '沒贏過莊家'; };
+  var word = function (i) { return !i ? tr('莊家', 'Host') : P[i].sum > host ? tr('贏過莊家', 'Beat the host') : P[i].sum === host ? tr('同分，莊家贏', 'Tie, host wins') : tr('輸給莊家', 'Lost to the host'); };
   var score = G.names.map(function (n, i) { return i; }).sort(function (a, b) { return P[b].sum - P[a].sum || a - b; }).map(function (i) {
-    return '<div class="pt' + (i && P[i].sum > host ? ' win' : '') + '">' + hat(COLORS[i]) + '<span><b>' + esc(G.names[i]) + (i === me ? '（你）' : '') + '</b>' + (i === G.spy ? '內鬼' : i === bossOf(G) ? '工地主任' : '工人') + ((G.jobs || [])[i] ? '・' + JOBS[G.jobs[i]].job : '') + ((G.bots || [])[i] ? '・電腦' : '') + '<br>' + (P[i].why.join('、') || '沒有得分') + '</span><strong>' + P[i].sum + ' 分<small>' + word(i) + '</small></strong></div>';
+    return '<div class="pt' + (i && P[i].sum > host ? ' win' : '') + '">' + hat(COLORS[i]) + '<span><b>' + esc(G.names[i]) + (i === me ? tr('（你）', ' (you)') : '') + '</b>' + (i === G.spy ? tr('內鬼', 'Saboteur') : i === bossOf(G) ? tr('工地主任', 'Site manager') : tr('工人', 'Worker')) + ((G.jobs || [])[i] ? tr('・', ' · ') + JOBS[G.jobs[i]].job : '') + ((G.bots || [])[i] ? tr('・電腦', ' · CPU') : '') + '<br>' + (P[i].why.join(tr('、', ', ')) || tr('沒有得分', 'no points')) + '</span><strong>' + P[i].sum + tr(' 分<small>', ' pts<small>') + word(i) + '</small></strong></div>';
   }).join('');
-  return '<div class="panel" style="margin-top:0"><div class="stamp">' + (T.ok ? '橋撐住了' : '橋垮了') + '</div><p>內鬼是 ' + esc(G.names[G.spy]) + (G.caught ? '，最後被抓到了' : '，最後沒被抓到') + '。</p><div class="pts">' + score + '</div><div class="note"><b>' + (T.ok ? '為什麼撐住了' : '為什麼垮了') + '</b><p>' + why + '</p></div><div class="note"><b>關鍵梁是 ' + slotName(G.key) + '</b><p>' + keyStory() + '</p></div><h2>誰用了什麼</h2><ul class="pieces">' + list + '</ul><div class="note"><b>力學小教室</b><p>桁架的桿件只受拉力或壓力。上方的橫桿通常受壓，像把橋往中間擠；鋼索不耐壓，所以要放在受拉的位置。三角形不會變形，四邊形會。</p></div><div class="sp"></div>' + buttons + '</div>';
+  return '<div class="panel" style="margin-top:0"><div class="stamp">' + (T.ok ? tr('橋撐住了', 'The bridge held') : tr('橋垮了', 'The bridge fell')) + tr('</div><p>內鬼是 ', '</div><p>The saboteur was ') + esc(G.names[G.spy]) + (G.caught ? tr('，最後被抓到了', ' and was caught') : tr('，最後沒被抓到', ' and got away')) + tr('。</p><div class="pts">', '.</p><div class="pts">') + score + '</div><div class="note"><b>' + (T.ok ? tr('為什麼撐住了', 'Why it held') : tr('為什麼垮了', 'Why it fell')) + '</b><p>' + why + tr('</p></div><div class="note"><b>關鍵梁是 ', '</p></div><div class="note"><b>The key beam was ') + slotName(G.key) + '</b><p>' + keyStory() + tr('</p></div><div class="note"><b>零力桿是 ', '</p></div><div class="note"><b>The zero-force members were ') + [11, 12, 13, 14].map(slotName).join(tr('、', ', ')) + '</b><p>' + zeroStory() + tr('</p></div><h2>誰用了什麼</h2><ul class="pieces">', '</p></div><h2>Who built what</h2><ul class="pieces">') + list + tr('</ul><div class="note"><b>力學小教室</b><p>桁架的桿件只受拉力或壓力。上方的橫桿通常受壓，像把橋往中間擠；鋼索不耐壓，所以要放在受拉的位置。三角形不會變形，四邊形會。</p></div><div class="sp"></div>', '</ul><div class="note"><b>Statics corner</b><p>Truss members only carry tension or compression. The top members are usually in compression, as if the bridge were squeezed toward the middle. Cables cannot take compression, so put them where there is tension. Triangles keep their shape, squares do not.</p></div><div class="sp"></div>') + buttons + '</div>';
 }
 
 // ===== 單機模式：一支手機輪流傳。規則跟連線版共用 host.js =====
-var setup = { n: 4, names: ['', '', '', '', ''], cards: true };
+var setup = { n: 4, names: ['', '', '', '', ''], cards: true, hints: false };
 var L = null; // 這一局的完整狀態
-function bar(t) { return '<div class="bar"><span>' + t + '</span><small>' + (L && L.cards ? '經費 ' + L.money + ' 元' : '卡車 ' + G.W + ' kN') + '</small><button id="menu">選單</button></div>'; }
+function bar(t) { return '<div class="bar"><span>' + t + '</span><small>' + (L && L.cards ? tr('經費 ', 'Budget $') + L.money + tr(' 元', '') : tr('卡車 ', 'Truck ') + G.W + ' kN') + tr('</small><button id="menu">選單</button></div>', '</small><button id="menu">Menu</button></div>'); }
 function menu() {
-  dialog('<h2>暫停</h2><button class="ghost" id="dr">看規則</button><button class="ghost" id="dm">' + (mute ? '開啟音效' : '關閉音效') + '</button><button class="ghost" id="dq">結束這局</button><button class="go" id="dc">繼續玩</button>');
+  dialog(tr('<h2>暫停</h2><button class="ghost" id="dr">看規則</button><button class="ghost" id="dm">', '<h2>Paused</h2><button class="ghost" id="dr">Rules</button><button class="ghost" id="dm">') + (mute ? tr('開啟音效', 'Turn sound on') : tr('關閉音效', 'Turn sound off')) + tr('</button><button class="ghost" id="dq">結束這局</button><button class="go" id="dc">繼續玩</button>', '</button><button class="ghost" id="dq">End this game</button><button class="go" id="dc">Keep playing</button>'));
   on('#dr', rules); on('#dm', function () { mute = !mute; closeD(); }); on('#dq', function () { closeD(); G = L = null; home(); }); on('#dc', closeD);
 }
 function localSetup() {
-  show('<div class="split"><div class="scene">' + scene({ bridge: demoBridge(), truck: [190, OY - 3, 0] }) + '</div><div class="panel"><h2>一支手機輪流玩</h2><div class="row seg"><button data-n="4">4 人</button><button data-n="5">5 人</button></div><div id="names" class="st"></div><button class="ghost" id="cd"></button><div class="sp"></div><button class="go" id="start">開始蓋橋</button><button class="ghost" id="bk">返回</button></div></div>');
+  show('<div class="split"><div class="scene">' + scene({ bridge: demoBridge(), truck: [190, OY - 3, 0] }) + tr('</div><div class="panel"><h2>一支手機輪流玩</h2><div class="row seg"><button data-n="4">4 人</button><button data-n="5">5 人</button></div><div id="names" class="st"></div><div class="row"><button class="ghost" id="cd"></button><button class="ghost" id="hi"></button></div><div class="sp"></div><button class="go" id="start">開始蓋橋</button><button class="ghost" id="bk">返回</button></div></div>', '</div><div class="panel"><h2>Pass one phone around</h2><div class="row seg"><button data-n="4">4 players</button><button data-n="5">5 players</button></div><div id="names" class="st"></div><div class="row"><button class="ghost" id="cd"></button><button class="ghost" id="hi"></button></div><div class="sp"></div><button class="go" id="start">Start building</button><button class="ghost" id="bk">Back</button></div></div>'));
   function save() { document.querySelectorAll('#names input').forEach(function (e, i) { setup.names[i] = e.value.trim(); }); }
   function draw() {
     document.querySelectorAll('.seg button').forEach(function (b) { b.className = +b.dataset.n === setup.n ? 'on' : ''; b.onclick = function () { save(); setup.n = +b.dataset.n; draw(); }; });
-    var h = ''; for (var i = 0; i < setup.n; i++) h += '<div class="name">' + hat(COLORS[i]) + '<input maxlength="8" aria-label="玩家 ' + (i + 1) + ' 名字" placeholder="玩家 ' + (i + 1) + '" value="' + esc(setup.names[i]) + '"></div>';
-    $('#names').innerHTML = h; $('#cd').textContent = '職業和技能卡：' + (setup.cards ? '開' : '關（簡單版）');
+    var h = ''; for (var i = 0; i < setup.n; i++) h += '<div class="name">' + hat(COLORS[i]) + tr('<input maxlength="8" aria-label="玩家 ', '<input maxlength="8" aria-label="Player ') + (i + 1) + tr(' 名字" placeholder="玩家 ', ' name" placeholder="Player ') + (i + 1) + '" value="' + esc(setup.names[i]) + '"></div>';
+    $('#names').innerHTML = h; $('#cd').textContent = tr('職業：', 'Jobs: ') + (setup.cards ? tr('開', 'on') : tr('關', 'off')); $('#hi').textContent = tr('受力提示：', 'Load hints: ') + (setup.hints ? tr('開', 'on') : tr('關', 'off'));
   }
-  draw(); on('#bk', home); on('#cd', function () { save(); setup.cards = !setup.cards; draw(); }); on('#start', function () { save(); guard(); newGame(); });
+  draw(); on('#bk', home); on('#cd', function () { save(); setup.cards = !setup.cards; draw(); }); on('#hi', function () { save(); setup.hints = !setup.hints; draw(); }); on('#start', function () { save(); guard(); newGame(); });
 }
 function newGame() {
-  L = hNew(); L.timed = false; L.cards = setup.cards; L.told = [];
-  for (var i = 0; i < setup.n; i++) { L.players.push({ cid: 'p' + i, name: setup.names[i] || '玩家 ' + (i + 1), on: true }); L.told.push(0); }
+  L = hNew(); L.timed = false; L.cards = setup.cards; L.hints = setup.hints; L.told = [];
+  for (var i = 0; i < setup.n; i++) { L.players.push({ cid: 'p' + i, name: setup.names[i] || tr('玩家 ', 'Player ') + (i + 1), on: true }); L.told.push(0); }
   hStart(L, 0); localShow();
 }
 function localView(i) { G = gameOf(hView(L, 0), i === undefined ? null : hSecret(L, i)); } // 傳給誰，就只準備誰能看的資料
 function localNext() { hNext(L, 0); localShow(); }
 function localShow() { localView(); ({ role: function () { reveal(0); }, build: turn, steel: meeting, check: checked, vote: vote, reveal: voted, verdict: verdict, test: truckTest })[L.phase](); }
 function passTo(i, txt, next, board) {
-  show((board ? bar('第 ' + (G.round + 1) + ' / ' + ROUNDS + ' 回合') + '<div class="scene">' + scene({}) + '</div>' : '') + '<div class="pass">' + hat(COLORS[i]) + '<h2>把手機交給<br>' + esc(G.names[i]) + '</h2><p>' + txt + '</p></div><button class="go" id="ok">我是 ' + esc(G.names[i]) + '</button>');
+  show((board ? bar(tr('第 ', 'Round ') + (G.round + 1) + ' / ' + ROUNDS + tr(' 回合', '')) + '<div class="scene">' + scene({}) + '</div>' : '') + '<div class="pass">' + hat(COLORS[i]) + tr('<h2>把手機交給<br>', '<h2>Hand the phone to<br>') + esc(G.names[i]) + '</h2><p>' + txt + tr('</p></div><button class="go" id="ok">我是 ', '</p></div><button class="go" id="ok">I am ') + esc(G.names[i]) + '</button>');
   on('#menu', menu); on('#ok', next);
 }
 function reveal(i) {
   if (i >= G.n) { localNext(); return; }
-  passTo(i, '其他人先別看螢幕', function () {
-    show('<div class="pass"><h2>' + esc(G.names[i]) + ' 的身分</h2><div class="role" id="role"></div>' + jobCard(i) + bossLine(i) + '</div><button class="go" id="ok" disabled>記住了，換下一位</button>');
+  passTo(i, tr('其他人先別看螢幕', 'Everyone else, look away'), function () {
+    show('<div class="pass"><h2>' + esc(G.names[i]) + tr(' 的身分</h2><div class="role" id="role"></div>', ': your role</h2><div class="role" id="role"></div>') + jobCard(i) + bossLine(i) + tr('</div><button class="go" id="ok" disabled>記住了，換下一位</button>', '</div><button class="go" id="ok" disabled>Got it, next player</button>'));
     roleCard($('#role'), i === L.spy, function () { $('#ok').disabled = false; }, L.key);
     on('#ok', function () { reveal(i + 1); });
   });
 }
 function turn() {
   var i = L.order[L.turn], step = L.step;
-  passTo(i, (G.feed.length ? esc(evText(G.feed[G.feed.length - 1])) + '。<br>' : '') + '輪到你蓋橋，其他人先別看', function () {
+  passTo(i, (G.feed.length ? esc(evText(G.feed[G.feed.length - 1])) + tr('。<br>', '.<br>') : '') + tr('輪到你蓋橋，其他人先別看', 'Your turn to build. Everyone else, look away'), function () {
     localView(i);
     var ui = buildScreen({
-      top: bar(esc(G.names[i]) + ' 施工中'), me: i, mine: function () { return hSecret(L, i); },
+      top: bar(esc(G.names[i]) + tr(' 施工中', ' is building')), me: i, mine: function () { return hSecret(L, i); },
       place: function (c, s) { hAct(L, i, { step: step, t: 'put', c: c, s: s }, 0); localShow(); },
-      skill: function (a) { a.step = step; if (!hAct(L, i, a, 0)) return; localView(i); $('.bar small').textContent = '經費 ' + L.money + ' 元'; news(); if (L.last && L.last.k === 'strip' && a.k === 'job') stripDialog(L.last); }
+      skill: function (a) { a.step = step; if (!hAct(L, i, a, 0)) return; localView(i); $('.bar small').textContent = tr('經費 ', 'Budget $') + L.money + tr(' 元', ''); news(); }
     });
     on('#menu', menu); news();
     function news() { var n = L.notes[i]; if (n.length > L.told[i]) { L.told[i] = n.length; noteDialog(n[n.length - 1]); } }
   }, true);
 }
 function lateNote(i) { // 他監視的人比他晚蓋，結果開會前才給他看
-  passTo(i, '你監視的結果出來了，其他人先別看', function () {
+  passTo(i, tr('你監視的結果出來了，其他人先別看', 'Your watch result is ready. Everyone else, look away'), function () {
     var n = L.notes[i]; L.told[i] = n.length;
-    show(bar('監視結果') + '<div class="pass">' + hat(COLORS[i]) + '<p class="say">' + esc(noteText(n[n.length - 1])) + '</p><p>只有你看得到。要說實話還是說謊，由你決定。</p></div><button class="go" id="ok">看好了，開會</button>');
+    show(bar(tr('監視結果', 'Watch result')) + '<div class="pass">' + hat(COLORS[i]) + '<p class="say">' + esc(noteText(n[n.length - 1])) + tr('</p><p>只有你看得到。要說實話還是說謊，由你決定。</p></div><button class="go" id="ok">看好了，開會</button>', '</p><p>Only you can see this. Tell the truth or lie, it is up to you.</p></div><button class="go" id="ok">Done, start the meeting</button>'));
     on('#menu', menu); on('#ok', localShow);
   }, true);
 }
 function meeting() {
   for (var w = 0; w < G.n; w++) if (L.notes[w].length > L.told[w]) { lateNote(w); return; }
   var sel = -1, sec = TIME;
-  show(bar('第 ' + (G.round + 1) + ' 回合會議') + '<div class="split"><div class="scene crop" id="sc"></div><div class="panel"><div class="note big">這回合用了 ' + G.log[G.round] + ' 根生鏽樑</div><p>' + esc(clueText()) + stableText() + '</p><p><b>一起投票：公費鋼樑要補在哪一格？</b>點票最多的那格。那一格原本的材料會當場公開。<span id="t"></span></p>' + hintKey() + '<div class="sp"></div><div class="dock"><p id="msg"></p><button class="go" id="ok" disabled>補上公費鋼樑</button></div></div></div>');
-  function draw() { $('#sc').innerHTML = scene({ hint: true, sel: sel }); $('#msg').textContent = sel < 0 ? '' : '補在 ' + slotName(sel) + builders(sel); $('#ok').disabled = sel < 0; }
+  show(bar(tr('第 ', 'Meeting ') + (G.round + 1) + tr(' 回合會議', '')) + tr('<div class="split"><div class="scene crop" id="sc"></div><div class="panel"><div class="note big">這回合用了 ', '<div class="split"><div class="scene crop" id="sc"></div><div class="panel"><div class="note big">Rusty beams this round: ') + G.log[G.round] + tr(' 根生鏽樑</div><p>', '</div><p>') + esc(clueText()) + stableText() + tr('</p><p><b>一起投票：公費鋼樑要補在哪一格？</b>點票最多的那格。那一格原本的材料會當場公開。<span id="t"></span></p>', '</p><p><b>Vote together: where should the team steel go?</b> Tap the slot with the most votes. Everything already there is shown to everyone. <span id="t"></span></p>') + hintKey() + tr('<div class="sp"></div><div class="dock"><p id="msg"></p><button class="go" id="ok" disabled>補上公費鋼樑</button></div></div></div>', '<div class="sp"></div><div class="dock"><p id="msg"></p><button class="go" id="ok" disabled>Add the team steel</button></div></div></div>'));
+  function draw() { $('#sc').innerHTML = scene({ hint: true, sel: sel }); $('#msg').textContent = sel < 0 ? '' : tr('補在 ', 'Add it to ') + slotName(sel) + builders(sel); $('#ok').disabled = sel < 0; }
   $('#sc').onclick = function (e) { var s = nearest(e, $('#sc svg')); if (s < 0) return; sel = s; snd('tap'); draw(); };
   draw(); on('#menu', menu);
-  function tick() { $('#t').textContent = sec > 0 ? '剩 ' + sec + ' 秒' : '時間到，快決定！'; sec--; }
+  function tick() { $('#t').textContent = sec > 0 ? tr('剩 ', '') + sec + tr(' 秒', ' s left') : tr('時間到，快決定！', 'Time is up, decide now!'); sec--; }
   tick(); timer = setInterval(tick, 1000);
   on('#ok', function () { L.picks = { 0: sel }; localNext(); });
 }
 function checked() { // 檢查結果
   var l = L.last, bad = l.found.some(function (f) { return f[1] === 'rust' || f[2]; });
-  show(bar('檢查結果') + '<div class="split"><div class="scene crop">' + scene({ sel: l.s }) + '</div><div class="panel"><h2>' + slotName(l.s) + ' 補上公費鋼樑</h2>' + foundHTML(l.s, l.found) + '<div class="sp"></div><div class="dock"><button class="go" id="ok">繼續</button></div></div></div>');
+  show(bar(tr('檢查結果', 'Inspection')) + '<div class="split"><div class="scene crop">' + scene({ sel: l.s }) + '</div><div class="panel"><h2>' + slotName(l.s) + tr(' 補上公費鋼樑</h2>', ': team steel added</h2>') + foundHTML(l.s, l.found) + tr('<div class="sp"></div><div class="dock"><button class="go" id="ok">繼續</button></div></div></div>', '<div class="sp"></div><div class="dock"><button class="go" id="ok">Continue</button></div></div></div>'));
   on('#menu', menu); on('#ok', localNext);
   timer = setTimeout(function () { snd(bad ? 'snap' : 'put'); if (bad) buzz([80, 60, 160]); }, 400);
 }
 function vote() { // 先一起用手指人，再輪流輸入每個人指了誰（計分要用）
   var last = L.round === ROUNDS - 1, i = 0, picks = {};
   function draw() {
-    show(bar(last ? '最後指認' : '選人停工') + '<div class="panel"><h2>' + esc(G.names[i]) + ' 指了誰？</h2><p>' + (i ? '' : (last ? '抓對了，內鬼蓋的會換成鋼樑。' : '票最多的人下回合停工。') + '倒數 3、2、1 一起用手指人，再把每個人指的對象輸入。') + '</p>' + clueHead() + '<div class="who ev">' + G.names.map(function (n, k) { return voteRow(k); }).join('') + '<button data-i="-1"><span>沒有人</span></button></div><div class="sp"></div>' + (i ? '<button class="ghost" id="bk">上一位</button>' : '') + '</div>');
+    show(bar(last ? tr('最後指認', 'Final vote') : tr('選人停工', 'Who sits out')) + '<div class="panel"><h2>' + esc(G.names[i]) + tr(' 指了誰？</h2><p>', ': who did they point at?</h2><p>') + (i ? '' : (last ? tr('抓對了，內鬼蓋的會換成鋼樑。', 'If you are right, the saboteur\'s beams are swapped for steel. ') : tr('票最多的人下回合停工。', 'The player with the most votes sits out next round. ')) + tr('倒數 3、2、1 一起用手指人，再把每個人指的對象輸入。', 'Count 3, 2, 1 and all point at once. Then enter who each person pointed at.')) + '</p>' + clueHead() + '<div class="who ev">' + G.names.map(function (n, k) { return voteRow(k); }).join('') + tr('<button data-i="-1"><span>沒有人</span></button></div><div class="sp"></div>', '<button data-i="-1"><span>Nobody</span></button></div><div class="sp"></div>') + (i ? tr('<button class="ghost" id="bk">上一位</button>', '<button class="ghost" id="bk">Previous player</button>') : '') + '</div>');
     document.querySelectorAll('.who button').forEach(function (b) {
       var k = +b.dataset.i;
       if (k === i) b.disabled = true;
@@ -818,21 +857,21 @@ function vote() { // 先一起用手指人，再輪流輸入每個人指了誰�
 function voted() {
   var last = L.round === ROUNDS - 1, c = L.chosen;
   if (last) { localNext(); return; }
-  show('<div class="pass">' + (c < 0 ? '' : hat(COLORS[c])) + '<div class="stamp">' + (c < 0 ? (L.tie ? '平手，' : '') + '沒有人停工' : esc(G.names[c]) + ' 下回合停工') + '</div></div><button class="go" id="ok">下一回合</button>');
+  show('<div class="pass">' + (c < 0 ? '' : hat(COLORS[c])) + '<div class="stamp">' + (c < 0 ? (L.tie ? tr('平手，', 'Tie. ') : '') + tr('沒有人停工', 'Nobody sits out') : esc(G.names[c]) + tr(' 下回合停工', ' sits out next round')) + tr('</div></div><button class="go" id="ok">下一回合</button>', '</div></div><button class="go" id="ok">Next round</button>'));
   on('#ok', localNext);
 }
 function verdict() {
-  var a = G.accuse, t = a < 0 ? '沒有指認任何人' : G.caught ? esc(G.names[a]) + ' 就是內鬼！' : esc(G.names[a]) + ' 是無辜的';
-  show('<div class="pass">' + (a >= 0 ? hat(COLORS[a]) : '') + '<div class="stamp">' + t + '</div><p>' + (G.caught ? '他蓋的桿件換成鋼樑了，除了關鍵梁。橋撐得住嗎？' : '內鬼的桿件還留在橋上') + '</p></div><button class="go" id="ok">卡車上橋</button>');
+  var a = G.accuse, t = a < 0 ? tr('沒有指認任何人', 'Nobody was accused') : G.caught ? esc(G.names[a]) + tr(' 就是內鬼！', ' is the saboteur!') : esc(G.names[a]) + tr(' 是無辜的', ' is innocent');
+  show('<div class="pass">' + (a >= 0 ? hat(COLORS[a]) : '') + '<div class="stamp">' + t + '</div><p>' + (G.caught ? tr('他蓋的桿件換成鋼樑了，除了關鍵梁。橋撐得住嗎？', 'Their beams were swapped for steel, except the key beam. Will the bridge hold?') : tr('內鬼的桿件還留在橋上', 'The saboteur\'s beams are still on the bridge')) + tr('</p></div><button class="go" id="ok">卡車上橋</button>', '</p></div><button class="go" id="ok">Send the truck</button>'));
   on('#ok', localNext);
 }
 function truckTest() {
-  show(bar('載重測試') + '<div class="split"><div class="scene" id="sc"></div><div class="panel"><div class="note big" id="msg">卡車出發</div>' + TEST_KEY + '</div></div>');
+  show(bar(tr('載重測試', 'Load test')) + tr('<div class="split"><div class="scene" id="sc"></div><div class="panel"><div class="note big" id="msg">卡車出發</div>', '<div class="split"><div class="scene" id="sc"></div><div class="panel"><div class="note big" id="msg">The truck sets off</div>') + TEST_KEY() + '</div></div>');
   on('#menu', menu);
   runTruck(function () {
-    $('.panel').insertAdjacentHTML('beforeend', '<div class="sp"></div><button class="go" id="res">看結果</button>');
+    $('.panel').insertAdjacentHTML('beforeend', tr('<div class="sp"></div><button class="go" id="res">看結果</button>', '<div class="sp"></div><button class="go" id="res">See the result</button>'));
     on('#res', function () {
-      show(resultHTML('<button class="go" id="again">同一群人再玩一局</button><button class="ghost" id="hm">回首頁</button>'));
+      show(resultHTML(tr('<button class="go" id="again">同一群人再玩一局</button><button class="ghost" id="hm">回首頁</button>', '<button class="go" id="again">Play again with the same group</button><button class="ghost" id="hm">Back to the start</button>')));
       on('#again', newGame); on('#hm', function () { G = L = null; home(); });
     });
   });
@@ -981,7 +1020,7 @@ class RoomNet {
 // S 是完整狀態（含祕密），hView(S) 是大家都能看的版本，
 // hSecret(S, i) 是第 i 位玩家自己的祕密。
 
-function hNew() { return { phase: 'lobby', step: 0, game: 0, timed: true, cards: true, players: [], chat: [], chatN: 0 }; }
+function hNew() { return { phase: 'lobby', step: 0, game: 0, timed: true, cards: true, hints: false, players: [], chat: [], chatN: 0 }; }
 function bossOf(x) { return x.boss; } // 工地主任（莊家）是誰，固定是房主
 function isFull(a) { return a.filter(q => q.p >= 0).length >= FULL; } // 這一格玩家還能不能蓋
 function hAny(a) { return a[Math.floor(Math.random() * a.length)]; }
@@ -1006,7 +1045,7 @@ function hStart(S, now) {
   const deck = Object.keys(JOBS); S.jobs = []; S.boss = 0;
   S.spy = 1 + Math.floor(Math.random() * (S.n - 1));
   S.key = hAny(KEYS); // 隱藏關鍵梁，只有內鬼知道
-  S.right = S.players.map(() => 0); S.clean = 0; // 計分用：每個人投對幾次、內鬼有幾輪沒被投
+  S.skilled = {}; S.right = S.players.map(() => 0); S.clean = 0; // 計分用：每個人投對幾次、內鬼有幾輪沒被投
   while (S.cards && S.jobs.length < S.n) S.jobs.push(deck.splice(Math.floor(Math.random() * deck.length), 1)[0]);
   S.money = S.cards ? BUDGET[S.n] : 0; S.saws = S.cards ? SAW : 0;
   S.used = false; S.sawed = 0; S.sawLog = []; S.watch = []; S.gift = {}; S.gone = [];
@@ -1015,12 +1054,12 @@ function hStart(S, now) {
   return true;
 }
 function hRound(S, now) {
-  S.order = []; S.turn = 0; S.rust = 0; S.sawed = 0; S.last = null; S.feed = []; S.outs[S.round] = S.out;
+  S.order = []; S.turn = 0; S.rust = 0; S.sawed = 0; S.last = null; S.feed = []; S.outs[S.round] = S.out; S.skilled = {};
   for (let k = 0; k < S.n; k++) { const i = (k + S.round) % S.n; if (i !== S.out) S.order.push(i); }
   hTurn(S, now);
 }
 function hTurn(S, now) {
-  S.used = false;
+  S.used = !!S.skilled[S.order[S.turn]]; // 每個人一回合只能用一次技能，加班多出來的那次也不能再用
   if (S.turn >= S.order.length) { S.log.push(S.rust); S.sawLog.push(S.sawed); S.hand = null; hPhase(S, 'steel', now); return; }
   const i = S.order[S.turn];
   if (S.gift[i]) { delete S.gift[i]; S.hand = ['steel', 'steel', 'steel']; } else S.hand = drawHand(i === S.spy);
@@ -1100,20 +1139,16 @@ function hSkill(S, i, a) {
   } else if (key === 'extra') {
     if (who === S.out) return false;
     ev.who = who; S.order.splice(S.turn + 1, 0, who);
-  } else if (key === 'strip') {
-    let k = S.bridge[s].length - 1; while (S.bridge[s][k].p < 0) k--;
-    const q = S.bridge[s].splice(k, 1)[0];
-    S.gone.push([s, q.p, q.r, q.mat, q.saw ? 1 : 0]);
-    ev.s = s; ev.found = [[q.p, q.mat, q.saw ? 1 : 0]];
   }
-  S.used = true; S.money -= J.cost; hTell(S, ev);
+  S.used = true; S.skilled[i] = 1; S.money -= J.cost; hTell(S, ev);
   return true;
 }
 
-function hChat(S, i, a) { // 聊天室：任何階段都能說話
-  const x = Array.from(String(a.x || '').replace(/\s+/g, ' ').trim()).slice(0, 60).join('');
-  if (!x || !S.players[i]) return false;
-  S.chat.push([++S.chatN, S.players[i].cid, S.players[i].name, x]);
+function hChat(S, i, a) { // 聊天室：任何階段都能說話。快速訊息只傳編號，每個人看到自己的語言
+  const q = Number.isInteger(a.q) && a.q >= 0 && a.q < QUICK.length ? a.q : -1;
+  const x = q >= 0 ? '' : Array.from(String(a.x || '').replace(/\s+/g, ' ').trim()).slice(0, 40).join('');
+  if ((q < 0 && !x) || !S.players[i]) return false;
+  S.chat.push([++S.chatN, S.players[i].cid, S.players[i].name, x, q]);
   if (S.chat.length > 20) S.chat.shift();
   return true;
 }
@@ -1171,7 +1206,7 @@ function hTick(S, now) {
 
 function hView(S, now) {
   const v = {
-    ver: VERSION, phase: S.phase, step: S.step, game: S.game, timed: S.timed, cards: S.cards, left: S.ends ? Math.max(0, S.ends - now) : null,
+    ver: VERSION, phase: S.phase, step: S.step, game: S.game, timed: S.timed, cards: S.cards, hint: S.hints ? 1 : 0, left: S.ends ? Math.max(0, S.ends - now) : null,
     players: S.players.map(p => ({ c: p.cid, name: p.name, bot: p.bot ? 1 : 0, on: p.on ? 1 : 0 })),
     chat: S.chat
   };
@@ -1179,7 +1214,7 @@ function hView(S, now) {
   const open = S.phase === 'test'; // 卡車上橋才公開全部材料
   Object.assign(v, {
     n: S.n, W: S.W, round: S.round, order: S.order, turn: S.turn, out: S.out, outs: S.outs, sel: S.sel, log: S.log, sawLog: S.sawLog, last: S.last, feed: S.feed,
-    boss: S.boss, jobs: S.jobs, money: S.money, used: S.used, gone: S.gone, done: Object.keys(S.done).map(Number),
+    boss: S.boss, hints: S.hints ? 1 : 0, jobs: S.jobs, money: S.money, used: S.used, gone: S.gone, done: Object.keys(S.done).map(Number),
     // 每根桿件：[誰, 哪回合, 材料, 有沒有被鋸]。沒檢查過的不給材料，公費鋼樑被鋸也不會說
     bridge: S.bridge.map(a => a.map(q => open || q.seen ? [q.p, q.r, q.mat, q.saw ? 1 : 0] : q.p < 0 ? [q.p, q.r, 'steel'] : [q.p, q.r]))
   });
@@ -1224,8 +1259,6 @@ function botSkill(S, i) {
   if (key === 'calc') return S.round ? go({}) : null;
   if (key === 'watch' || key === 'order') { const c = others.filter(k => hLater(S, k) && k !== S.out); return c.length ? go({ who: hAny(c) }) : null; }
   if (key === 'extra') return go({ who: i });
-  const bad = botKnows(S, i).map(k => k[1]).filter(s => s >= 0 && S.bridge[s].length > 1);
-  if (key === 'strip') return spy ? (Math.random() < 0.4 ? go({ s: hAny(MAIN.filter(s => S.bridge[s].some(q => q.p >= 0)).concat([0])) }) : null) : bad.length ? go({ s: hAny(bad) }) : null;
   return null;
 }
 function botAct(S, i, now) {
@@ -1268,6 +1301,7 @@ function botBuild(S, i) {
   if (card('cable') >= 0 && empty(pull).length && Math.random() < 0.6) return { c: card('cable'), s: hAny(empty(pull)) };
   if (card('steel') >= 0) return { c: card('steel'), s: hAny(first([empty(MAIN), room(MAIN)])) };
   if (card('cable') >= 0) return { c: card('cable'), s: hAny(first([empty(pull), room(pull)])) };
+  const dump = room([11, 12, 13, 14]); if (i !== S.spy && dump.length) return { c: 0, s: hAny(dump) }; // 三張都生鏽：丟到零力桿最安全
   return { c: 0, s: hAny(first([room([5]), empty([9, 10]), empty(MAIN)])) };
 }
 
@@ -1279,7 +1313,7 @@ let R = null; // 目前所在的房間
 
 const fmt = c => c.slice(0, 3) + ' ' + c.slice(3);
 const has = (a, x) => a.indexOf(x) >= 0;
-const nameOf = i => i === R.me ? '你' : R.view.players[i].name;
+const nameOf = i => i === R.me ? tr('你', 'You') : pname(R.view.players[i]);
 
 /* ---- 進出房間 ---- */
 function newSession(host, code, name, watch) {
@@ -1318,7 +1352,7 @@ function leaveRoom() {
   const r = R, bye = r.host ? { t: 'closed' } : { t: 'bye', cid: r.cid };
   r.net.mute(); r.net.send(bye); setTimeout(() => r.net.send(bye), 250); setTimeout(() => r.net.close(), 700);
   clearInterval(r.beat); clearTimeout(r.timer);
-  R = null; G = null; closeD(); closeChat(); const tt = $('.toast'); if (tt) tt.remove(); banner(''); keepAwake();
+  R = null; G = null; closeD(); closeChat(); lanes = []; const dm = $('.dm'); if (dm) dm.remove(); banner(''); keepAwake();
   ['sessionStorage', 'localStorage'].forEach(w => { try { window[w].removeItem('bridge-spy'); } catch (e) {} });
   try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
 }
@@ -1340,7 +1374,7 @@ function hostFlush() {
   applyView(view, hSecret(S, 0));
 }
 function cleanName(n, S) {
-  const base = Array.from(String(n || '').trim()).slice(0, 8).join('') || '玩家';
+  const base = Array.from(String(n || '').trim()).slice(0, 8).join('') || tr('玩家', 'Player');
   let name = base, k = 2;
   while (S.players.some(p => p.name === name)) name = base.slice(0, 7) + k++;
   return name;
@@ -1392,7 +1426,7 @@ function hostBeat() {
 
 /* ---- 其他玩家 ---- */
 function guestHear(m) {
-  if (m.t === 'closed') { leaveRoom(); home(); dialog('<h2>房主關閉了房間</h2><button class="go" id="dc">知道了</button>'); on('#dc', closeD); return; }
+  if (m.t === 'closed') { leaveRoom(); home(); dialog(tr('<h2>房主關閉了房間</h2><button class="go" id="dc">知道了</button>', '<h2>The host closed the room</h2><button class="go" id="dc">Got it</button>')); on('#dc', closeD); return; }
   if (m.t !== 'st' || !m.view || !(m.view.v > R.v)) return; // 舊的就不理
   R.v = m.view.v; R.heard = Date.now(); R.hp = m.view.hp;
   const box = m.priv && m.priv[R.cid], ack = m.view.ack[R.cid] || 0;
@@ -1442,7 +1476,6 @@ function applyView(v, mine) {
   const notes = mine.notes || [];
   if (R.noteN >= 0 && notes.length > R.noteN) noteDialog(notes[notes.length - 1]);
   R.noteN = notes.length;
-  if (R.me >= 0 && v.last && v.last.k === 'strip' && v.last.p === R.me && tag !== R.strip) { if (old) stripDialog(v.last); R.strip = tag; }
 }
 function fresh(v) { return Date.now() - (R.freshAt || 0) < 2200 && v.last && v.last.s !== undefined ? v.last.s : -1; }
 function clock() {
@@ -1453,21 +1486,21 @@ function clock() {
   c.firstElementChild.style.width = (run ? Math.min(100, 100 * left / total) : 0) + '%';
   const hurry = run && SECONDS[v.phase] && left < 5000;
   c.classList.toggle('hurry', !!hurry);
-  $('#clk').textContent = run && SECONDS[v.phase] ? '剩 ' + Math.ceil(left / 1000) + ' 秒' : '';
+  $('#clk').textContent = run && SECONDS[v.phase] ? tr('剩 ', '') + Math.ceil(left / 1000) + tr(' 秒', ' s left') : '';
 }
 function netStatus() {
   const now = Date.now(), age = now - R.born;
   let t = '';
   if (!R.links) {
     const never = !R.view || (R.host && R.view.phase === 'lobby');
-    if (blocked) t = '這是預覽畫面，不能連線。請用瀏覽器打開遊戲的網址。';
-    else if (never && age > 9000) t = /^http/.test(location.protocol) ? '連不上伺服器。換另一個網路試試，或按「連線檢查」。' : '直接打開檔案可能無法連線，請用遊戲的網址打開。';
-    else if (R.view && age > 4000) t = '斷線了，正在重新連線';
+    if (blocked) t = tr('這是預覽畫面，不能連線。請用瀏覽器打開遊戲的網址。', 'This is a preview and cannot connect. Open the game\'s web address in a browser.');
+    else if (never && age > 9000) t = /^http/.test(location.protocol) ? tr('連不上伺服器。換另一個網路試試，或按「連線檢查」。', 'Cannot reach the servers. Try another network, or tap "Connection check".') : tr('直接打開檔案可能無法連線，請用遊戲的網址打開。', 'Opening the file directly may not connect. Use the game\'s web address.');
+    else if (R.view && age > 4000) t = tr('斷線了，正在重新連線', 'Disconnected. Reconnecting');
   }
-  else if (!R.host && !R.view && age > 9000) t = '找不到這個房間。確認房號，並請房主把遊戲頁面開著。';
-  else if (!R.host && R.view && now - R.heard > 11000) t = '等房主連回來';
-  else if (R.view && R.view.ver !== VERSION) t = '你和房主的網頁版本不同，請重新整理';
-  if ($('#cs')) $('#cs').textContent = t || '連線中';
+  else if (!R.host && !R.view && age > 9000) t = tr('找不到這個房間。確認房號，並請房主把遊戲頁面開著。', 'Room not found. Check the number and ask the host to keep the game open.');
+  else if (!R.host && R.view && now - R.heard > 11000) t = tr('等房主連回來', 'Waiting for the host to come back');
+  else if (R.view && R.view.ver !== VERSION) t = tr('你和房主的網頁版本不同，請重新整理', 'Your page version differs from the host\'s. Please reload');
+  if ($('#cs')) $('#cs').textContent = t || tr('連線中', 'Connecting');
   banner(R.view ? t : '');
 }
 function banner(t) {
@@ -1478,45 +1511,56 @@ function banner(t) {
 }
 
 /* ---- 聊天室：訊息跟著畫面資料一起送，每則有編號，不會重複也不會漏 ---- */
-const CHATBTN = '<button class="ct" data-chat>聊天</button>';
-const QUICK = ['我三張都是生鏽樑', '我放的是好材料', '先補 ★ 的格子', '這格很可疑', '不是我', '相信我'];
+const CHATBTN = () => tr('<button class="ct" data-chat>聊天</button>', '<button class="ct" data-chat>Chat</button>');
+const chatText = m => m[4] >= 0 ? tr.apply(null, QUICK[m[4]] || ['', '']) : m[3];
 function chatRow(m) {
   const i = R.view.players.findIndex(p => p.c === m[1]), me = m[1] === R.cid;
-  return '<div class="msg' + (me ? ' me' : '') + '">' + (i < 0 ? '' : hat(COLORS[i])) + '<p><b>' + esc(m[2]) + '</b>' + esc(m[3]) + '</p></div>';
+  return '<div class="msg' + (me ? ' me' : '') + '">' + (i < 0 ? '' : hat(COLORS[i])) + '<p><b>' + esc(m[2]) + '</b>' + esc(chatText(m)) + '</p></div>';
 }
 function chatGot(v) {
   const first = R.chatN < 0, add = (v.chat || []).filter(m => m[0] > R.chatN);
   if (first) R.chatN = 0;
-  add.forEach(m => { R.log.push(m); R.chatN = m[0]; });
+  add.forEach(m => { R.log.push(m); R.chatN = m[0]; if (!first) fly(m); }); // 每則都用彈幕廣播一次，免得有人沒注意到
   if (R.log.length > 100) R.log.splice(0, R.log.length - 100);
   const news = add.filter(m => m[1] !== R.cid);
   if ($('.chat')) { if (add.length) drawChat(); }
-  else if (news.length && !first) { R.unread += news.length; toast(news[news.length - 1]); snd('tap'); }
-  document.querySelectorAll('[data-chat]').forEach(b => { b.innerHTML = '聊天' + (R.unread ? '<i>' + Math.min(99, R.unread) + '</i>' : ''); });
+  else if (news.length && !first) { R.unread += news.length; snd('tap'); }
+  document.querySelectorAll('[data-chat]').forEach(b => { b.innerHTML = tr('聊天', 'Chat') + (R.unread ? '<i>' + Math.min(99, R.unread) + '</i>' : ''); });
 }
-function toast(m) { // 沒開聊天室時，新訊息在上方跳出來幾秒
-  const old = $('.toast'); if (old) old.remove();
-  const d = document.createElement('div'); d.className = 'toast'; d.setAttribute('role', 'status'); d.innerHTML = chatRow(m); document.body.appendChild(d);
-  setTimeout(() => d.remove(), 4000);
+let lanes = []; // 每一條彈幕軌道什麼時候有空位
+function fly(m) { // 從右邊飛到左邊。每則速度一樣，所以同一條軌道不會追撞
+  let box = $('.dm');
+  if (!box) { box = document.createElement('div'); box.className = 'dm'; box.setAttribute('aria-live', 'polite'); document.body.appendChild(box); }
+  const i = R.view.players.findIndex(p => p.c === m[1]), d = document.createElement('div'), now = Date.now();
+  d.className = 'fly' + (m[1] === R.cid ? ' me' : '');
+  d.innerHTML = (i < 0 ? '' : hat(COLORS[i])) + '<b>' + esc(m[2]) + '</b>' + esc(chatText(m));
+  box.appendChild(d);
+  const big = innerWidth >= 700, w = d.offsetWidth, speed = 60 + innerWidth * 0.12, n = innerHeight < 480 ? 3 : 5; // speed：每秒幾像素
+  let k = 0; for (let j = 0; j < n; j++) if ((lanes[j] || 0) < (lanes[k] || 0)) k = j;
+  const wait = Math.max(0, (lanes[k] || 0) - now);
+  lanes[k] = now + wait + (w + 30) / speed * 1000;
+  d.style.top = k * (big ? 50 : 38) + 'px';
+  const end = () => d.remove();
+  if (!d.animate || matchMedia('(prefers-reduced-motion:reduce)').matches) { d.style.left = '14px'; setTimeout(end, 5000); return; }
+  d.animate([{ transform: 'translateX(' + innerWidth + 'px)' }, { transform: 'translateX(' + -w + 'px)' }], { duration: (innerWidth + w) / speed * 1000, delay: wait, fill: 'both' }).onfinish = end;
 }
 function drawChat() {
   const l = $('#lg'); if (!l) return;
-  l.innerHTML = R.log.map(chatRow).join('') || '<p class="mid">還沒有人說話</p>'; l.scrollTop = l.scrollHeight;
+  l.innerHTML = R.log.map(chatRow).join('') || tr('<p class="mid">還沒有人說話</p>', '<p class="mid">No messages yet</p>'); l.scrollTop = l.scrollHeight;
 }
 function openChat() {
   if (!R || !R.view || $('.chat')) return;
-  const t = $('.toast'); if (t) t.remove();
   R.unread = 0;
   const d = document.createElement('div'); d.className = 'chat';
-  d.innerHTML = '<div class="bar"><span>聊天室</span><button id="cx">關閉</button></div><div class="log" id="lg" aria-live="polite"></div>' + (R.me < 0 ? '<p class="mid">觀戰的人不能說話</p>' : '<div class="qk">' + QUICK.map(q => '<button>' + q + '</button>').join('') + '</div><form id="cf"><input id="ci" maxlength="60" autocomplete="off" enterkeyhint="send" aria-label="訊息" placeholder="說點什麼"><button class="go">送出</button></form>');
+  d.innerHTML = tr('<div class="bar"><span>聊天室</span><button id="cx">關閉</button></div><div class="log" id="lg" aria-live="polite"></div>', '<div class="bar"><span>Chat</span><button id="cx">Close</button></div><div class="log" id="lg" aria-live="polite"></div>') + (R.me < 0 ? tr('<p class="mid">觀戰的人不能說話</p>', '<p class="mid">Spectators cannot chat</p>') : '<div class="qk">' + QUICK.map((q, i) => '<button data-q="' + i + '">' + tr(q[0], q[1]) + '</button>').join('') + tr('</div><form id="cf"><input id="ci" maxlength="40" autocomplete="off" enterkeyhint="send" aria-label="訊息" placeholder="說點什麼"><button class="go">送出</button></form>', '</div><form id="cf"><input id="ci" maxlength="40" autocomplete="off" enterkeyhint="send" aria-label="Message" placeholder="Say something"><button class="go">Send</button></form>'));
   document.body.appendChild(d); drawChat(); fitChat(); chatGot({});
   on('#cx', closeChat);
   if (R.me < 0) return;
   let last = 0;
-  const say = x => { x = x.trim(); if (!x || Date.now() - last < 500) return false; last = Date.now(); send({ t: 'chat', x }); return true; };
+  const say = a => { if (Date.now() - last < 500) return false; last = Date.now(); a.t = 'chat'; send(a); return true; };
   $('#ci').value = R.draft; $('#ci').oninput = e => { R.draft = e.target.value; };
-  $('#cf').onsubmit = e => { e.preventDefault(); if (say($('#ci').value)) $('#ci').value = R.draft = ''; };
-  d.querySelectorAll('.qk button').forEach(b => { b.onclick = () => say(b.textContent); });
+  $('#cf').onsubmit = e => { e.preventDefault(); const x = $('#ci').value.trim(); if (x && say({ x })) $('#ci').value = R.draft = ''; };
+  d.querySelectorAll('.qk button').forEach(b => { b.onclick = () => say({ q: +b.dataset.q }); });
 }
 function closeChat() { const c = $('.chat'); if (c) c.remove(); }
 function fitChat() { // 手機鍵盤跳出來時，把聊天室頂到鍵盤上面
@@ -1527,11 +1571,11 @@ if (window.visualViewport) ['resize', 'scroll'].forEach(e => visualViewport.addE
 document.addEventListener('click', e => { if (e.target.closest && e.target.closest('[data-chat]')) openChat(); });
 
 /* ---- 畫面零件 ---- */
-function top3(title, plain) { return '<div class="bar"><span>' + title + '</span><small id="clk"></small>' + CHATBTN + '<button id="menu">選單</button></div><div class="clock" id="clock"><i></i></div>' + (plain ? '' : '<div class="crew" id="crew"></div>'); }
+function top3(title, plain) { return '<div class="bar"><span>' + title + '</span><small id="clk"></small>' + CHATBTN() + tr('<button id="menu">選單</button></div><div class="clock" id="clock"><i></i></div>', '<button id="menu">Menu</button></div><div class="clock" id="clock"><i></i></div>') + (plain ? '' : '<div class="crew" id="crew"></div>'); }
 function crew(state) {
   const h = R.view.players.map((p, i) => {
     const s = state(i) || {};
-    return '<div class="mate' + (s.now ? ' now' : '') + (p.on ? '' : ' off') + '">' + (G && i === bossOf(G) ? '<i class="zh">莊</i>' : '') + hat(COLORS[i]) + '<b>' + esc(nameOf(i)) + '</b><em>' + (p.on ? s.txt || (G && JOBS[(G.jobs || [])[i]] || {}).job || '' : '斷線') + '</em></div>';
+    return '<div class="mate' + (s.now ? ' now' : '') + (p.on ? '' : ' off') + '">' + (G && i === bossOf(G) ? tr('<i class="zh">莊</i>', '<i class="zh">H</i>') : '') + hat(COLORS[i]) + '<b>' + esc(nameOf(i)) + '</b><em>' + (p.on ? s.txt || (G && JOBS[(G.jobs || [])[i]] || {}).job || '' : tr('斷線', 'offline')) + '</em></div>';
   }).join('');
   const c = $('#crew'); if (c && c.dataset.h !== h) { c.innerHTML = h; c.dataset.h = h; }
 }
@@ -1539,42 +1583,43 @@ const lastText = v => v.last ? evText(v.last) : '';
 const note = () => noteLines();
 function peek() { // 按住才顯示自己的身分、技能和筆記
   const b = $('#peek'); if (!b) return;
-  b.textContent = '按住看我的身分和筆記';
+  b.textContent = tr('按住看我的身分和筆記', 'Hold to see my role and notes');
   peekOn(b, () => peekHTML(R.me, R.mine));
 }
-const PEEK = () => R.me < 0 ? '<p class="mid">觀戰中</p>' : '<button class="ghost hold" id="peek"></button>';
+const PEEK = () => R.me < 0 ? tr('<p class="mid">觀戰中</p>', '<p class="mid">Spectating</p>') : '<button class="ghost hold" id="peek"></button>';
 
 function roomURL() { return /^http/.test(location.protocol) ? location.href.split('#')[0] + '#' + R.code : ''; }
 function qr(text) {
   const q = qrcode(0, 'M'); q.addData(text); q.make();
   const n = q.getModuleCount(); let d = '';
   for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (q.isDark(y, x)) d += 'M' + (x + 4) + ' ' + (y + 4) + 'h1v1h-1z';
-  return '<svg viewBox="0 0 ' + (n + 8) + ' ' + (n + 8) + '" role="img" aria-label="加入房間的 QR code" shape-rendering="crispEdges"><rect width="100%" height="100%" fill="#fff"/><path d="' + d + '" fill="#000"/></svg>';
+  return '<svg viewBox="0 0 ' + (n + 8) + ' ' + (n + 8) + tr('" role="img" aria-label="加入房間的 QR code" shape-rendering="crispEdges"><rect width="100%" height="100%" fill="#fff"/><path d="', '" role="img" aria-label="QR code to join the room" shape-rendering="crispEdges"><rect width="100%" height="100%" fill="#fff"/><path d="') + d + '" fill="#000"/></svg>';
 }
 function share(b) {
   const url = roomURL();
-  if (navigator.share) navigator.share({ title: TITLE, text: '來玩「' + TITLE + '」，房號 ' + fmt(R.code), url }).catch(() => {});
-  else navigator.clipboard.writeText(url).then(() => { b.textContent = '已複製連結'; }, () => { b.textContent = url; });
+  if (navigator.share) navigator.share({ title: TITLE, text: tr('來玩「', 'Come play "') + TITLE + tr('」，房號 ', '", room ') + fmt(R.code), url }).catch(() => {});
+  else navigator.clipboard.writeText(url).then(() => { b.textContent = tr('已複製連結', 'Link copied'); }, () => { b.textContent = url; });
 }
 function roomMenu() {
   const v = R.view, playing = v && v.phase !== 'lobby' && v.phase !== 'test';
-  dialog('<h2>房間 ' + fmt(R.code) + '</h2><button class="ghost" id="dr">看規則</button><button class="ghost" id="dm">' + (mute ? '開啟音效' : '關閉音效') + '</button><button class="ghost" id="ck">連線檢查</button>' +
-    (R.host && playing ? '<button class="ghost" id="tm">' + (R.S.timed ? '暫停計時' : '恢復計時') + '</button>' + (SECONDS[v.phase] ? '<button class="ghost" id="sk">不等了，跳到下一步</button>' : '') : '') +
-    '<button class="ghost" id="lv">' + (R.host ? '關閉房間' : '離開房間') + '</button><button class="go" id="dc">' + (v && v.phase === 'lobby' ? '返回' : '繼續玩') + '</button>');
+  dialog(tr('<h2>房間 ', '<h2>Room ') + fmt(R.code) + tr('</h2><button class="ghost" id="dr">看規則</button><button class="ghost" id="dm">', '</h2><button class="ghost" id="dr">Rules</button><button class="ghost" id="dm">') + (mute ? tr('開啟音效', 'Turn sound on') : tr('關閉音效', 'Turn sound off')) + '</button><button class="ghost" id="lng">' + (LANG === 'en' ? '\u4e2d\u6587' : 'English') + tr('</button><button class="ghost" id="ck">連線檢查</button>', '</button><button class="ghost" id="ck">Connection check</button>') +
+    (R.host && playing ? '<button class="ghost" id="tm">' + (R.S.timed ? tr('暫停計時', 'Pause the timer') : tr('恢復計時', 'Resume the timer')) + '</button>' + (SECONDS[v.phase] ? tr('<button class="ghost" id="sk">不等了，跳到下一步</button>', '<button class="ghost" id="sk">Stop waiting, go to the next step</button>') : '') : '') +
+    '<button class="ghost" id="lv">' + (R.host ? tr('關閉房間', 'Close the room') : tr('離開房間', 'Leave the room')) + '</button><button class="go" id="dc">' + (v && v.phase === 'lobby' ? tr('返回', 'Back') : tr('繼續玩', 'Keep playing')) + '</button>');
+  on('#lng', () => { setLang(LANG === 'en' ? 'zh' : 'en'); closeD(); if (R.view) { R.key = ''; applyView(R.view, R.mine); } });
   on('#ck', netCheck);
   on('#dr', rules); on('#dm', () => { mute = !mute; closeD(); }); on('#dc', closeD);
   on('#tm', () => { setTimed(!R.S.timed); closeD(); });
   on('#sk', () => { closeD(); if (SECONDS[R.S.phase]) { hNext(R.S, Date.now()); hostSend(); } });
   let sure = false;
-  on('#lv', e => { if (!sure) { sure = true; $('#lv').textContent = R.host ? '確定關閉？大家都會離開' : '確定離開？'; return; } leaveRoom(); home(); });
+  on('#lv', e => { if (!sure) { sure = true; $('#lv').textContent = R.host ? tr('確定關閉？大家都會離開', 'Close it? Everyone will leave') : tr('確定離開？', 'Leave the room?'); return; } leaveRoom(); home(); });
 }
 function netCheck() { // 連不上時看這裡，截圖就能知道卡在哪
   const draw = () => {
     if (!R || !$('#nl')) { clearInterval(t); return; }
-    $('#nl').innerHTML = R.net.links.map(l => '<li><b>' + new URL(l.server.url).hostname + '</b><span>' + (l.up ? '已連上' : blocked ? '被預覽畫面擋住' : l.code ? '連不上（' + l.code + '）' : '連線中') + '</span></li>').join('');
-    $('#nm').textContent = (blocked ? '這是預覽畫面，連線被擋住了。' : R.links ? '有一台連上就能玩。' : '全部連不上，請換網路，或截圖這個畫面。') + ' ' + location.protocol + '//' + location.host + (self !== top ? '（預覽框）' : '');
+    $('#nl').innerHTML = R.net.links.map(l => '<li><b>' + new URL(l.server.url).hostname + '</b><span>' + (l.up ? tr('已連上', 'connected') : blocked ? tr('被預覽畫面擋住', 'blocked by the preview') : l.code ? tr('連不上（', 'failed (') + l.code + tr('）', ')') : tr('連線中', 'connecting')) + '</span></li>').join('');
+    $('#nm').textContent = (blocked ? tr('這是預覽畫面，連線被擋住了。', 'This is a preview, so connections are blocked.') : R.links ? tr('有一台連上就能玩。', 'One connection is enough to play.') : tr('全部連不上，請換網路，或截圖這個畫面。', 'None of them connect. Change networks, or take a screenshot of this.')) + ' ' + location.protocol + '//' + location.host + (self !== top ? tr('（預覽框）', ' (preview frame)') : '');
   };
-  dialog('<h2>連線檢查</h2><ul class="pieces" id="nl"></ul><p id="nm" class="mid"></p><button class="go" id="dc">關閉</button>');
+  dialog(tr('<h2>連線檢查</h2><ul class="pieces" id="nl"></ul><p id="nm" class="mid"></p><button class="go" id="dc">關閉</button>', '<h2>Connection check</h2><ul class="pieces" id="nl"></ul><p id="nm" class="mid"></p><button class="go" id="dc">Close</button>'));
   const t = setInterval(draw, 500); draw(); on('#dc', closeD);
 }
 function setTimed(t) {
@@ -1583,31 +1628,34 @@ function setTimed(t) {
   hostSend();
 }
 function connecting() {
-  show('<div class="pass"><div class="spin"></div><h2>正在進入房間 ' + fmt(R.code) + '</h2><p id="cs">連線中</p></div><div class="st"><button class="ghost" id="ck">連線檢查</button><button class="ghost" id="bk">換一個房號</button></div>');
+  show(tr('<div class="pass"><div class="spin"></div><h2>正在進入房間 ', '<div class="pass"><div class="spin"></div><h2>Entering room ') + fmt(R.code) + tr('</h2><p id="cs">連線中</p></div><div class="st"><button class="ghost" id="ck">連線檢查</button><button class="ghost" id="bk">換一個房號</button></div>', '</h2><p id="cs">Connecting</p></div><div class="st"><button class="ghost" id="ck">Connection check</button><button class="ghost" id="bk">Use another room number</button></div>'));
   on('#ck', netCheck);
   on('#bk', () => { const c = R.code; leaveRoom(); nameScreen(false, c); });
 }
+
+// 等人的時候大家都能先看規則
+const LOBBYRULES = () => tr('<div class="note big">等人的時候先看規則</div><p>大家合力蓋橋，但有一個人是<b>內鬼</b>。開房間的人固定當<b>工地主任</b>，也就是莊家，他一定是工人。最後比總分，要<b>高於莊家</b>才算贏，<b>同分算莊家贏</b>。</p>', '<div class="note big">Read the rules while you wait</div><p>Build the bridge together, but one of you is the <b>saboteur</b>. Whoever opened the room is the <b>site manager</b>, called the host, and is always a worker. In the end, only a total <b>higher than the host\'s</b> wins. <b>A tie counts as a win for the host.</b></p>') + moreRules(true);
 
 /* ---- 每個步驟的畫面：mount 進入時畫一次，update 每次資料更新時跑 ---- */
 const SCREEN = {
   lobby: {
     mount() {
       const url = roomURL();
-      show('<div class="bar"><span>' + (R.host ? '等大家加入' : '等房主開始') + '</span>' + CHATBTN + '<button id="menu">選單</button></div><div class="split"><div class="ticket"><p>房號</p><div class="code">' + fmt(R.code) + '</div>' +
-        ((R.host || R.watch) && url ? '<div class="tear"></div><div class="qr">' + qr(url) + '</div><p>掃描加入，或打開遊戲輸入房號</p>' : R.host ? '<p>大家打開同一個遊戲，選「輸入房號加入」</p>' : '') + '</div><div class="panel"><div class="seats" id="seats"></div>' +
-        (R.host ? '<div class="row"><button class="ghost" id="tm"></button><button class="ghost" id="cd"></button></div><div class="sp"></div><div class="dock"><button class="go" id="ok"></button></div>'
-          : '<p id="msg" class="mid"></p><div class="note"><b>等的時候先看規則</b>' + '</div>' + moreRules(R.view.cards)) + '</div></div>');
+      show('<div class="bar"><span>' + (R.host ? tr('等大家加入', 'Your room') : tr('等房主開始', 'Waiting to start')) + '</span>' + CHATBTN() + tr('<button id="menu">選單</button></div><div class="split"><div class="ticket"><p>房號</p><div class="code">', '<button id="menu">Menu</button></div><div class="split"><div class="ticket"><p>Room number</p><div class="code">') + fmt(R.code) + '</div>' +
+        ((R.host || R.watch) && url ? '<div class="tear"></div><div class="qr">' + qr(url) + tr('</div><p>掃描加入，或打開遊戲輸入房號</p>', '</div><p>Scan to join, or open the game and type the number</p>') : R.host ? tr('<p>大家打開同一個遊戲，選「輸入房號加入」</p>', '<p>Everyone opens the same game and picks "Join with a room number"</p>') : '') + '</div><div class="panel"><div class="seats" id="seats"></div>' +
+        (R.host ? '<div class="row"><button class="ghost" id="tm"></button><button class="ghost" id="cd"></button><button class="ghost" id="hi"></button></div>' + LOBBYRULES() + '<div class="sp"></div><div class="dock"><button class="go" id="ok"></button></div>'
+          : '<p id="msg" class="mid"></p>' + LOBBYRULES()) + '</div></div>');
       on('#menu', roomMenu);
-      on('#tm', () => setTimed(!R.S.timed)); on('#cd', () => { R.S.cards = !R.S.cards; hostSend(); });
+      on('#tm', () => setTimed(!R.S.timed)); on('#cd', () => { R.S.cards = !R.S.cards; hostSend(); }); on('#hi', () => { R.S.hints = !R.S.hints; hostSend(); });
       on('#ok', () => { if (hStart(R.S, Date.now())) hostSend(); });
     },
     update(v) {
       let h = '';
       for (let i = 0; i < 5; i++) {
         const p = v.players[i];
-        h += p ? '<div class="seat' + (p.on ? '' : ' off') + '">' + hat(COLORS[i]) + '<span>' + esc(p.name) + (i === R.me ? '（你）' : '') + '</span>' + (R.host && i ? '<button class="x" data-i="' + i + '" aria-label="移除 ' + esc(p.name) + '">×</button>' : '') + '</div>' : R.host ? '<button class="seat empty bot">加電腦玩家</button>' : '<div class="seat empty">空位</div>';
+        h += p ? '<div class="seat' + (p.on ? '' : ' off') + '">' + hat(COLORS[i]) + '<span>' + esc(pname(p)) + (i === R.me ? tr('（你）', ' (you)') : '') + '</span>' + (R.host && i ? '<button class="x" data-i="' + i + tr('" aria-label="移除 ', '" aria-label="Remove ') + esc(p.name) + '">×</button>' : '') + '</div>' : R.host ? tr('<button class="seat empty bot">加電腦玩家</button>', '<button class="seat empty bot">Add a CPU player</button>') : tr('<div class="seat empty">空位</div>', '<div class="seat empty">Empty seat</div>');
       }
-      if (roomURL() && (navigator.share || navigator.clipboard)) h += '<button class="seat link" id="sh">傳連結</button>';
+      if (roomURL() && (navigator.share || navigator.clipboard)) h += tr('<button class="seat link" id="sh">傳連結</button>', '<button class="seat link" id="sh">Share link</button>');
       const s = $('#seats');
       if (s.dataset.h === h) h = ''; else { s.innerHTML = h; s.dataset.h = h; }
       on('#sh', e => share(e.currentTarget));
@@ -1615,53 +1663,53 @@ const SCREEN = {
       s.querySelectorAll('.x').forEach(b => { b.onclick = () => { const p = R.S.players[+b.dataset.i]; if (!p) return; if (!p.bot) R.kicked[p.cid] = 1; R.S.players.splice(+b.dataset.i, 1); hostSend(); }; });
       const n = v.players.length;
       if (R.host) {
-        $('#ok').disabled = n < 4; $('#ok').textContent = n < 4 ? '再 ' + (4 - n) + ' 人就能開始' : '開始（' + n + ' 人）';
-        $('#tm').textContent = '限時：' + (v.timed ? '開' : '關'); $('#cd').textContent = '職業卡：' + (v.cards ? '開' : '關');
-      } else $('#msg').textContent = R.me >= 0 ? '你已經在房間裡了' : R.watch ? '你在觀戰，遊戲開始後會顯示橋的狀況' : n >= 5 ? '房間滿了，你先觀戰，有空位會自動加入' : '你目前沒有座位，先觀戰';
+        $('#ok').disabled = n < 4; $('#ok').textContent = n < 4 ? tr('再 ', 'Need ') + (4 - n) + tr(' 人就能開始', ' more to start') : tr('開始（', 'Start (') + n + tr(' 人）', ' players)');
+        $('#tm').textContent = tr('限時：', 'Timer: ') + (v.timed ? tr('開', 'on') : tr('關', 'off')); $('#cd').textContent = tr('職業：', 'Jobs: ') + (v.cards ? tr('開', 'on') : tr('關', 'off')); $('#hi').textContent = tr('受力提示：', 'Load hints: ') + (v.hint ? tr('開', 'on') : tr('關', 'off'));
+      } else $('#msg').textContent = R.me >= 0 ? tr('你已經在房間裡了', 'You are in the room') : R.watch ? tr('你在觀戰，遊戲開始後會顯示橋的狀況', 'You are spectating. The bridge will show here once the game starts') : n >= 5 ? tr('房間滿了，你先觀戰，有空位會自動加入', 'The room is full. You are spectating and will get a seat if one opens') : tr('你目前沒有座位，先觀戰', 'You have no seat yet, so you are spectating');
     }
   },
   role: {
     mount() {
-      show(top3('確認身分') + (R.me < 0 ? '<div class="pass"><h2>大家正在看自己的身分</h2><p>觀戰中</p></div>' : '<div class="pass"><h2>你的身分</h2><div class="role" id="role"></div>' + jobCard(R.me) + bossLine(R.me) + '<p>別讓旁邊的人看到</p></div><button class="go" id="ok" disabled>我看好了</button>'));
+      show(top3(tr('確認身分', 'Your role')) + (R.me < 0 ? tr('<div class="pass"><h2>大家正在看自己的身分</h2><p>觀戰中</p></div>', '<div class="pass"><h2>Everyone is checking their role</h2><p>Spectating</p></div>') : tr('<div class="pass"><h2>你的身分</h2><div class="role" id="role"></div>', '<div class="pass"><h2>Your role</h2><div class="role" id="role"></div>') + jobCard(R.me) + bossLine(R.me) + tr('<p>別讓旁邊的人看到</p></div><button class="go" id="ok" disabled>我看好了</button>', '<p>Do not let others see it</p></div><button class="go" id="ok" disabled>I have seen it</button>')));
       on('#menu', roomMenu);
       if (R.me < 0) return;
       roleCard($('#role'), R.mine.spy, () => { if (!has(R.view.done, R.me)) $('#ok').disabled = false; }, R.mine.key);
-      on('#ok', () => { send({ t: 'ready' }); $('#ok').disabled = true; $('#ok').textContent = '等其他人看完'; });
+      on('#ok', () => { send({ t: 'ready' }); $('#ok').disabled = true; $('#ok').textContent = tr('等其他人看完', 'Waiting for the others'); });
     },
     update(v) {
-      crew(i => has(v.done, i) ? { txt: '好了' } : null);
-      if (R.me >= 0 && has(v.done, R.me)) { $('#ok').disabled = true; $('#ok').textContent = '等其他人看完'; }
+      crew(i => has(v.done, i) ? { txt: tr('好了', 'ready') } : null);
+      if (R.me >= 0 && has(v.done, R.me)) { $('#ok').disabled = true; $('#ok').textContent = tr('等其他人看完', 'Waiting for the others'); }
     }
   },
   build: { // 輪到自己
     mount() {
       closeChat(); // 輪到自己了，先把聊天室收起來（打到一半的字會留著）
-      R.ui = buildScreen({ top: top3('輪到你蓋橋'), me: R.me, mine: () => R.mine, select: s => send({ t: 'sel', s }), place: (c, s) => send({ t: 'put', c, s }), skill: send });
+      R.ui = buildScreen({ top: top3(tr('輪到你蓋橋', 'Your turn')), me: R.me, mine: () => R.mine, select: s => send({ t: 'sel', s }), place: (c, s) => send({ t: 'put', c, s }), skill: send });
       on('#menu', roomMenu); snd('turn'); buzz(120);
     },
-    update(v) { crew(i => i === v.order[v.turn] ? { now: 1, txt: '施工中' } : i === v.out ? { txt: '停工' } : null); R.ui.draw(); }
+    update(v) { crew(i => i === v.order[v.turn] ? { now: 1, txt: tr('施工中', 'building') } : i === v.out ? { txt: tr('停工', 'out') } : null); R.ui.draw(); }
   },
   watch: { // 看別人蓋
     mount(v) {
-      show(top3('第 ' + (v.round + 1) + ' / ' + ROUNDS + ' 回合') + '<div class="split"><div class="scene crop" id="sc"></div><div class="panel"><div class="note big" id="msg" aria-live="polite"></div><ul id="ev" class="feed"></ul><p id="nx"></p><div id="key"></div><div class="sp"></div>' + PEEK() + '</div></div>');
+      show(top3(tr('第 ', 'Round ') + (v.round + 1) + ' / ' + ROUNDS + tr(' 回合', '')) + '<div class="split"><div class="scene crop" id="sc"></div><div class="panel"><div class="note big" id="msg" aria-live="polite"></div><ul id="ev" class="feed"></ul><p id="nx"></p><div id="key"></div><div class="sp"></div>' + PEEK() + '</div></div>');
       on('#menu', roomMenu); peek();
     },
     update(v) {
       const who = v.order[v.turn];
-      crew(i => i === who ? { now: 1, txt: '施工中' } : i === v.out ? { txt: '停工' } : null);
-      $('#sc').innerHTML = scene({ hint: hintOn, sel: v.sel, fresh: fresh(v), note: note() });
-      $('#msg').textContent = nameOf(who) + (v.sel < 0 ? '正在行動' : '想蓋在 ' + slotName(v.sel));
+      crew(i => i === who ? { now: 1, txt: tr('施工中', 'building') } : i === v.out ? { txt: tr('停工', 'out') } : null);
+      $('#sc').innerHTML = scene({ hint: true, sel: v.sel, fresh: fresh(v), note: note() });
+      $('#msg').textContent = nameOf(who) + (v.sel < 0 ? tr('正在行動', ' is thinking') : tr('想蓋在 ', ' wants to build on ') + slotName(v.sel));
       // 最近幾件大家都看得到的事
-      const f = v.feed.map(evText); if (!f.length && v.out >= 0) f.push(nameOf(v.out) + '這回合停工');
+      const f = v.feed.map(evText); if (!f.length && v.out >= 0) f.push(nameOf(v.out) + tr('這回合停工', ' sits out this round'));
       $('#ev').innerHTML = f.reverse().map(t => '<li>' + esc(t) + '</li>').join('');
-      $('#nx').textContent = R.me >= 0 && v.order[v.turn + 1] === R.me ? '下一個輪到你' : '';
-      $('#key').innerHTML = hintKey(true); on('#hint', () => { hintOn = !hintOn; SCREEN.watch.update(R.view); });
+      $('#nx').textContent = R.me >= 0 && v.order[v.turn + 1] === R.me ? tr('下一個輪到你', 'You are next') : '';
+      $('#key').innerHTML = hintKey();
     }
   },
   steel: {
     mount(v) {
       if (v.picks[R.me] !== undefined) R.pick = v.picks[R.me];
-      show(top3('第 ' + (v.round + 1) + ' 回合會議') + '<div class="split"><div class="scene crop" id="sc"></div><div class="panel"><div class="note big">這回合用了 ' + v.log[v.round] + ' 根生鏽樑</div><p>' + esc(clueText()) + stableText() + '</p><p><b>公費鋼樑要補在哪一格？</b>點橋投票，票多的補上，那一格原本的材料會當場公開。</p>' + hintKey() + '<div class="sp"></div>' + PEEK() + (R.me < 0 ? '' : '<div class="dock"><p id="msg" aria-live="polite"></p><button class="go" id="ok" disabled></button></div>') + '</div></div>');
+      show(top3(tr('第 ', 'Meeting ') + (v.round + 1) + tr(' 回合會議', '')) + tr('<div class="split"><div class="scene crop" id="sc"></div><div class="panel"><div class="note big">這回合用了 ', '<div class="split"><div class="scene crop" id="sc"></div><div class="panel"><div class="note big">Rusty beams this round: ') + v.log[v.round] + tr(' 根生鏽樑</div><p>', '</div><p>') + esc(clueText()) + stableText() + tr('</p><p><b>公費鋼樑要補在哪一格？</b>點橋投票，票多的補上，那一格原本的材料會當場公開。</p>', '</p><p><b>Where should the team steel go?</b> Tap the bridge to vote. The slot with the most votes gets it, and everything already there is shown to everyone.</p>') + hintKey() + '<div class="sp"></div>' + PEEK() + (R.me < 0 ? '' : '<div class="dock"><p id="msg" aria-live="polite"></p><button class="go" id="ok" disabled></button></div>') + '</div></div>');
       on('#menu', roomMenu); peek(); buzz(60);
       if (R.me < 0) return;
       $('#sc').onclick = e => { const s = nearest(e, $('#sc svg')); if (s < 0) return; R.pick = s; R.lock = false; snd('tap'); send({ t: 'steel', s, ok: false }); SCREEN.steel.update(R.view); };
@@ -1672,71 +1720,71 @@ const SCREEN = {
       const marks = {}, picks = Object.assign({}, v.picks);
       if (R.pick >= 0 && R.me >= 0) picks[R.me] = R.pick;
       Object.keys(picks).forEach(i => { (marks[picks[i]] = marks[picks[i]] || []).push(+i); });
-      crew(i => ({ txt: picks[i] === undefined ? '' : slotName(picks[i]) + ((i === R.me ? R.lock : has(v.done, i)) ? '' : '？') }));
+      crew(i => ({ txt: picks[i] === undefined ? '' : slotName(picks[i]) + ((i === R.me ? R.lock : has(v.done, i)) ? '' : tr('？', '?')) }));
       $('#sc').innerHTML = scene({ hint: true, sel: R.pick, marks, note: note() });
       if (R.me < 0) return;
-      $('#msg').textContent = R.pick < 0 ? '' : slotName(R.pick) + (builders(R.pick) || '，現在是空的');
+      $('#msg').textContent = R.pick < 0 ? '' : slotName(R.pick) + (builders(R.pick) || tr('，現在是空的', ', empty right now'));
       $('#ok').disabled = R.pick < 0 || R.lock;
-      $('#ok').textContent = R.pick < 0 ? '點橋上的一格' : R.lock ? '已投 ' + slotName(R.pick) + '，等其他人' : '投給 ' + slotName(R.pick);
+      $('#ok').textContent = R.pick < 0 ? tr('點橋上的一格', 'Tap a slot on the bridge') : R.lock ? tr('已投 ', 'Voted ') + slotName(R.pick) + tr('，等其他人', ', waiting for the others') : tr('投給 ', 'Vote for ') + slotName(R.pick);
     }
   },
   check: { // 補強那一格的檢查結果，大家一起看
     mount(v) {
       const l = v.last, ok = l && l.t === 'steel', bad = ok && l.found.some(f => f[1] === 'rust' || f[2]);
-      show(top3('檢查結果') + '<div class="split"><div class="scene crop" id="sc"></div><div class="panel"><h2>' + (ok ? slotName(l.s) + ' 補上公費鋼樑' : '沒有人選位置，公費鋼樑作廢') + '</h2>' + (ok ? foundHTML(l.s, l.found) : '') + '</div></div>');
+      show(top3(tr('檢查結果', 'Inspection')) + '<div class="split"><div class="scene crop" id="sc"></div><div class="panel"><h2>' + (ok ? slotName(l.s) + tr(' 補上公費鋼樑', ': team steel added') : tr('沒有人選位置，公費鋼樑作廢', 'Nobody picked a slot, so the team steel is lost')) + '</h2>' + (ok ? foundHTML(l.s, l.found) : '') + '</div></div>');
       $('#sc').innerHTML = scene({ sel: ok ? l.s : -1, note: note() });
       on('#menu', roomMenu); if (ok) timer = setTimeout(() => { snd(bad ? 'snap' : 'put'); if (bad) buzz([80, 60, 160]); }, 400);
     },
-    update(v) { const f = v.last && v.last.found || []; crew(i => f.some(x => x[0] === i) ? { now: 1, txt: f.some(x => x[0] === i && x[1] === 'rust') ? '生鏽' : '沒問題' } : null); }
+    update(v) { const f = v.last && v.last.found || []; crew(i => f.some(x => x[0] === i) ? { now: 1, txt: f.some(x => x[0] === i && x[1] === 'rust') ? tr('生鏽', 'rusty') : tr('沒問題', 'fine') } : null); }
   },
   vote: {
     mount(v) {
       const last = v.round === ROUNDS - 1;
       R.sentVote = R.mine.vote; let pick = null;
-      const names = v.players.map((p, i) => i === R.me ? '' : voteRow(i)).join('') + (R.me < 0 ? '' : '<button data-i="-1"><span>沒有人</span></button>');
-      show(top3(last ? '最後指認' : '選人停工', true) + '<div class="split"><div class="scene crop" id="sc"></div><div class="panel"><div class="hd"><h2>' + (last ? '誰是內鬼？' : '誰下回合停工？') + '</h2><span id="vn"></span></div><p>' + (last ? '抓對了，他蓋的會換成鋼樑。' : '停工的人下回合不能蓋。') + '投對內鬼會加分，最後才公布。</p>' + clueHead() + '<div class="who ev">' + names + '</div><p id="ev"></p>' + (G.bridge.some(a => a.some(q => q.seen === 2)) ? '<p class="mid">虛線框是只有你知道的</p>' : '') + PEEK() + (R.me < 0 ? '' : '<div class="sp"></div><div class="dock"><button class="go" id="ok" disabled></button></div>') + '</div></div>');
+      const names = v.players.map((p, i) => i === R.me ? '' : voteRow(i)).join('') + (R.me < 0 ? '' : tr('<button data-i="-1"><span>沒有人</span></button>', '<button data-i="-1"><span>Nobody</span></button>'));
+      show(top3(last ? tr('最後指認', 'Final vote') : tr('選人停工', 'Who sits out'), true) + '<div class="split"><div class="scene crop" id="sc"></div><div class="panel"><div class="hd"><h2>' + (last ? tr('誰是內鬼？', 'Who is the saboteur?') : tr('誰下回合停工？', 'Who sits out next round?')) + '</h2><span id="vn"></span></div><p>' + (last ? tr('抓對了，他蓋的會換成鋼樑。', 'If you are right, their beams are swapped for steel. ') : tr('停工的人下回合不能蓋。', 'That player cannot build next round. ')) + tr('投對內鬼會加分，最後才公布。</p>', 'Voting for the saboteur earns points, shown at the end.</p>') + clueHead() + '<div class="who ev">' + names + '</div><p id="ev"></p>' + (G.bridge.some(a => a.some(q => q.seen === 2)) ? tr('<p class="mid">虛線框是只有你知道的</p>', '<p class="mid">Dashed marks are known only to you</p>') : '') + PEEK() + (R.me < 0 ? '' : '<div class="sp"></div><div class="dock"><button class="go" id="ok" disabled></button></div>') + '</div></div>');
       on('#menu', roomMenu); buzz(60); peek();
       if (R.me < 0) { document.querySelectorAll('.who button').forEach(b => { b.disabled = true; b.classList.add('see'); }); return; }
-      document.querySelectorAll('.who button').forEach(b => { b.onclick = () => { pick = +b.dataset.i; snd('tap'); document.querySelectorAll('.who button').forEach(x => x.classList.toggle('on', x === b)); $('#ok').disabled = false; $('#ok').textContent = pick < 0 ? '投「沒有人」' : '投給 ' + v.players[pick].name; }; });
+      document.querySelectorAll('.who button').forEach(b => { b.onclick = () => { pick = +b.dataset.i; snd('tap'); document.querySelectorAll('.who button').forEach(x => x.classList.toggle('on', x === b)); $('#ok').disabled = false; $('#ok').textContent = pick < 0 ? tr('投「沒有人」', 'Vote for nobody') : tr('投給 ', 'Vote for ') + pname(v.players[pick]); }; });
       on('#ok', () => { R.sentVote = pick; send({ t: 'vote', to: pick }); SCREEN.vote.update(R.view); });
     },
     update(v) {
-      $('#vn').textContent = v.done.length + ' / ' + v.n + ' 人已投票';
+      $('#vn').textContent = v.done.length + ' / ' + v.n + tr(' 人已投票', ' voted');
       $('#sc').innerHTML = scene({ fresh: fresh(v), note: note() });
       $('#ev').textContent = lastText(v);
       if (R.me < 0) return;
       const voted = R.sentVote !== null && R.sentVote !== undefined;
-      if (voted) { document.querySelectorAll('.who button').forEach(b => { b.disabled = true; b.classList.toggle('on', +b.dataset.i === R.sentVote); }); $('#ok').disabled = true; $('#ok').textContent = '已投票，等其他人'; }
-      else if (!$('.who .on')) $('#ok').textContent = '選一個人';
+      if (voted) { document.querySelectorAll('.who button').forEach(b => { b.disabled = true; b.classList.toggle('on', +b.dataset.i === R.sentVote); }); $('#ok').disabled = true; $('#ok').textContent = tr('已投票，等其他人', 'Voted, waiting for the others'); }
+      else if (!$('.who .on')) $('#ok').textContent = tr('選一個人', 'Pick a player');
     }
   },
   reveal: {
     mount(v) {
       const last = v.round === ROUNDS - 1, by = {}, c = v.chosen;
       Object.keys(v.ballots).forEach(i => { (by[v.ballots[i]] = by[v.ballots[i]] || []).push(+i); });
-      const rows = Object.keys(by).sort((a, b) => by[b].length - by[a].length).map(t => '<li>' + (t < 0 ? '' : hat(COLORS[t])) + '<b>' + (t < 0 ? '沒有人' : esc(nameOf(+t))) + '</b><span class="votes" aria-label="' + by[t].length + ' 票">' + by[t].map(i => hat(COLORS[i])).join('') + '</span></li>').join('');
-      const said = c < 0 ? (v.tie ? '平手，' : '') + (last ? '沒有人被指認' : '沒有人停工') : nameOf(c) + (last ? '被指認為內鬼' : '下回合停工');
-      show(top3('投票結果') + '<div class="panel" style="margin-top:0"><ul class="tally">' + (rows || '<li><b>沒有人投票</b></li>') + '</ul><div class="stamp">' + esc(said) + '</div>' + (last ? '<p>猜對了嗎？</p>' : '') + '</div>');
+      const rows = Object.keys(by).sort((a, b) => by[b].length - by[a].length).map(t => '<li>' + (t < 0 ? '' : hat(COLORS[t])) + '<b>' + (t < 0 ? tr('沒有人', 'Nobody') : esc(nameOf(+t))) + '</b><span class="votes" aria-label="' + by[t].length + tr(' 票">', ' votes">') + by[t].map(i => hat(COLORS[i])).join('') + '</span></li>').join('');
+      const said = c < 0 ? (v.tie ? tr('平手，', 'Tie. ') : '') + (last ? tr('沒有人被指認', 'Nobody is accused') : tr('沒有人停工', 'Nobody sits out')) : nameOf(c) + (last ? tr('被指認為內鬼', ': accused as the saboteur') : tr('下回合停工', ': out next round'));
+      show(top3(tr('投票結果', 'Vote result')) + '<div class="panel" style="margin-top:0"><ul class="tally">' + (rows || tr('<li><b>沒有人投票</b></li>', '<li><b>Nobody voted</b></li>')) + '</ul><div class="stamp">' + esc(said) + '</div>' + (last ? tr('<p>猜對了嗎？</p>', '<p>Was that right?</p>') : '') + '</div>');
       on('#menu', roomMenu); snd('put');
     },
-    update(v) { crew(i => i === v.chosen ? { now: 1, txt: v.round === ROUNDS - 1 ? '被指認' : '停工' } : null); }
+    update(v) { crew(i => i === v.chosen ? { now: 1, txt: v.round === ROUNDS - 1 ? tr('被指認', 'accused') : tr('停工', 'out') } : null); }
   },
   verdict: {
     mount(v) {
       const a = v.accuse;
-      show(top3('真相') + '<div class="pass">' + (a < 0 ? '' : hat(COLORS[a])) + '<div class="stamp">' + (a < 0 ? '內鬼沒有被抓到' : esc(nameOf(a))) + '</div>' + (a < 0 ? '' : '<div class="stamp late">' + (v.caught ? '就是內鬼！' : '是無辜的') + '</div>') + '<p class="late">' + (v.caught ? '內鬼蓋的桿件換成鋼樑了，除了關鍵梁。橋撐得住嗎？' : '內鬼的桿件還留在橋上') + '</p></div>');
+      show(top3(tr('真相', 'The truth')) + '<div class="pass">' + (a < 0 ? '' : hat(COLORS[a])) + '<div class="stamp">' + (a < 0 ? tr('內鬼沒有被抓到', 'The saboteur was not caught') : esc(nameOf(a))) + '</div>' + (a < 0 ? '' : '<div class="stamp late">' + (v.caught ? tr('就是內鬼！', 'is the saboteur!') : tr('是無辜的', 'is innocent')) + '</div>') + '<p class="late">' + (v.caught ? tr('內鬼蓋的桿件換成鋼樑了，除了關鍵梁。橋撐得住嗎？', 'The saboteur\'s beams were swapped for steel, except the key beam. Will the bridge hold?') : tr('內鬼的桿件還留在橋上', 'The saboteur\'s beams are still on the bridge')) + '</p></div>');
       on('#menu', roomMenu); if (a >= 0) timer = setTimeout(() => snd('snap'), 700);
     },
     update() { crew(() => null); }
   },
   test: {
     mount() {
-      show('<div class="bar"><span>載重測試</span><small>卡車 ' + G.W + ' kN</small>' + CHATBTN + '<button id="menu">選單</button></div><div class="split"><div class="scene" id="sc"></div><div class="panel"><div class="note big" id="msg">卡車出發</div>' + TEST_KEY + '</div></div>');
+      show(tr('<div class="bar"><span>載重測試</span><small>卡車 ', '<div class="bar"><span>Load test</span><small>Truck ') + G.W + ' kN</small>' + CHATBTN() + tr('<button id="menu">選單</button></div><div class="split"><div class="scene" id="sc"></div><div class="panel"><div class="note big" id="msg">卡車出發</div>', '<button id="menu">Menu</button></div><div class="split"><div class="scene" id="sc"></div><div class="panel"><div class="note big" id="msg">The truck sets off</div>') + TEST_KEY() + '</div></div>');
       on('#menu', roomMenu);
       runTruck(() => {
-        $('.panel').insertAdjacentHTML('beforeend', '<div class="sp"></div><button class="go" id="res">看結果</button>');
+        $('.panel').insertAdjacentHTML('beforeend', tr('<div class="sp"></div><button class="go" id="res">看結果</button>', '<div class="sp"></div><button class="go" id="res">See the result</button>'));
         on('#res', () => {
-          show(resultHTML(R.host ? '<button class="go" id="again">再玩一局</button><button class="ghost" id="hm">關閉房間</button>' : '<p class="mid">等房主開下一局</p><button class="ghost" id="hm">離開房間</button>', R.me));
+          show(resultHTML(tr('<button class="ghost" data-chat>聊天</button>', '<button class="ghost" data-chat>Chat</button>') + (R.host ? tr('<button class="go" id="again">再玩一局</button><button class="ghost" id="hm">關閉房間</button>', '<button class="go" id="again">Play again</button><button class="ghost" id="hm">Close the room</button>') : tr('<p class="mid">等房主開下一局</p><button class="ghost" id="hm">離開房間</button>', '<p class="mid">Waiting for the host to start the next game</p><button class="ghost" id="hm">Leave the room</button>')), R.me));
           on('#again', () => { R.S.phase = 'lobby'; R.S.step++; R.S.ends = 0; hostSend(); });
           on('#hm', roomMenu);
         });
@@ -1752,25 +1800,29 @@ function lastSession(code) { // 剛才不小心關掉的房間。8 秒內還有�
   const s = readSession('localStorage');
   return s && Date.now() - s.t > 8000 && (!code || s.code === code) ? s : null;
 }
+// 語言切換
+function langBar() { return '<div class="lang" role="group" aria-label="Language"><button type="button" data-l="zh"' + (LANG === 'zh' ? ' class="on"' : '') + '>\u4e2d\u6587</button><button type="button" data-l="en"' + (LANG === 'en' ? ' class="on"' : '') + '>English</button></div>'; }
+function langOn(redraw) { document.querySelectorAll('.lang button').forEach(b => { b.onclick = () => { setLang(b.dataset.l); redraw(); }; }); }
 function home() {
   const s = lastSession();
-  show('<div class="split"><div class="scene">' + scene({ bridge: demoBridge(), truck: [190, OY - 3, 0] }) + '</div><div class="panel"><h1>' + TITLE + '</h1><p class="ver"><b>第 ' + VERSION + ' 版' + (BETA ? ' ' + BETA : '') + '</b>' + UPDATED + ' 更新：' + NEWS + '</p><p>一起蓋橋，找出偷用生鏽樑的那個人。4 到 5 人玩。</p>' + (self !== top ? '<p class="note">這是預覽畫面，只能玩單機版。要連線請用瀏覽器打開遊戲的網址。</p>' : '') +
-    (s ? '<button class="go" id="re">回到房間 ' + fmt(s.code) + '</button>' : '') + '<button class="' + (s ? 'ghost' : 'go') + '" id="mk">開房間</button><button class="ghost" id="jn">輸入房號加入</button><button class="ghost" id="lc">只有一支手機，輪流傳</button><button class="ghost" id="rl">看規則</button></div></div>');
-  on('#re', () => enterRoom(s)); on('#mk', () => nameScreen(true)); on('#jn', () => nameScreen(false, '')); on('#lc', localSetup); on('#rl', rules);
+  show('<div class="split"><div class="scene">' + scene({ bridge: demoBridge(), truck: [190, OY - 3, 0] }) + '</div><div class="panel">' + langBar() + '<h1>' + TITLE + tr('</h1><p class="ver"><b>第 ', '</h1><p class="ver"><b>Version ') + VERSION + tr(' 版', '') + (BETA ? ' ' + BETA : '') + '</b>' + UPDATED + tr(' 更新：', ' update: ') + NEWS + tr('</p><p>一起蓋橋，找出偷用生鏽樑的內鬼。最後總分要<b>高於莊家</b>才算贏，<b>同分算莊家贏</b>。4 到 5 人玩。</p>', '</p><p>Build a bridge together and find the saboteur who uses rusty beams. You win only if your total is <b>higher than the host\'s</b>. <b>A tie counts as a win for the host.</b> For 4 to 5 players.</p>') + (self !== top ? tr('<p class="note">這是預覽畫面，只能玩單機版。要連線請用瀏覽器打開遊戲的網址。</p>', '<p class="note">This is a preview, so only the one-phone game works here. To play online, open the game\'s web address in a browser.</p>') : '') +
+    (s ? tr('<button class="go" id="re">回到房間 ', '<button class="go" id="re">Back to room ') + fmt(s.code) + '</button>' : '') + '<button class="' + (s ? 'ghost' : 'go') + tr('" id="mk">開房間</button><button class="ghost" id="jn">輸入房號加入</button><button class="ghost" id="lc">只有一支手機，輪流傳</button><button class="ghost" id="rl">看規則</button></div></div>', '" id="mk">Open a room</button><button class="ghost" id="jn">Join with a room number</button><button class="ghost" id="lc">Only one phone, pass it around</button><button class="ghost" id="rl">Rules</button></div></div>'));
+  on('#re', () => enterRoom(s)); on('#mk', () => nameScreen(true)); on('#jn', () => nameScreen(false, '')); on('#lc', localSetup); on('#rl', rules); langOn(home);
 }
 function nameScreen(host, code) {
   let saved = ''; try { saved = localStorage.getItem('bridge-spy-name') || ''; } catch (e) {}
   const s = !host && code ? lastSession(code) : null;
-  show('<form class="panel narrow" id="f"><h2>' + (host ? '開房間' : '加入房間') + '</h2>' + (s ? '<button type="button" class="go" id="re">以「' + esc(s.name) + '」回到房間</button>' : '') +
-    (host ? '' : '<label>房號<input id="rc" class="big" inputmode="numeric" autocomplete="off" maxlength="7" placeholder="6 位數字" value="' + (code ? fmt(code) : '') + '"></label>') +
-    '<label>你的名字<input id="nm" maxlength="8" autocomplete="off" enterkeyhint="go" placeholder="例如 3組小明" value="' + esc(saved) + '"></label><p id="err" role="alert"></p><button class="go" id="ok">' + (host ? '開房間' : '進入') + '</button>' +
-    (host ? '' : '<button type="button" class="ghost" id="wt">只觀戰（可以投影）</button>') + '<button type="button" class="ghost" id="bk">返回</button></form>');
+  show('<form class="panel narrow" id="f">' + langBar() + '<h2>' + (host ? tr('開房間', 'Open a room') : tr('加入房間', 'Join a room')) + '</h2>' + (s ? tr('<button type="button" class="go" id="re">以「', '<button type="button" class="go" id="re">Go back in as "') + esc(s.name) + tr('」回到房間</button>', '"</button>') : '') +
+    (host ? '' : tr('<label>房號<input id="rc" class="big" inputmode="numeric" autocomplete="off" maxlength="7" placeholder="6 位數字" value="', '<label>Room number<input id="rc" class="big" inputmode="numeric" autocomplete="off" maxlength="7" placeholder="6 digits" value="') + (code ? fmt(code) : '') + '"></label>') +
+    tr('<label>你的名字<input id="nm" maxlength="8" autocomplete="off" enterkeyhint="go" placeholder="例如 3組小明" value="', '<label>Your name<input id="nm" maxlength="8" autocomplete="off" enterkeyhint="go" placeholder="e.g. T3 Amy" value="') + esc(saved) + '"></label><p id="err" role="alert"></p><button class="go" id="ok">' + (host ? tr('開房間', 'Open a room') : tr('進入', 'Enter')) + '</button>' +
+    (host ? '' : tr('<button type="button" class="ghost" id="wt">只觀戰（可以投影）</button>', '<button type="button" class="ghost" id="wt">Just watch (good for a projector)</button>')) + tr('<button type="button" class="ghost" id="bk">返回</button></form>', '<button type="button" class="ghost" id="bk">Back</button></form>'));
   function go(watch) {
     const room = host ? String(100000 + Math.floor(Math.random() * 900000)) : $('#rc').value.replace(/\D/g, ''), name = $('#nm').value.trim();
-    if (room.length !== 6) { $('#err').textContent = '房號是 6 位數字'; $('#rc').focus(); return; }
-    if (!name && !watch) { $('#err').textContent = '先輸入名字，大家才知道你是誰'; $('#nm').focus(); return; }
+    if (room.length !== 6) { $('#err').textContent = tr('房號是 6 位數字', 'A room number has 6 digits'); $('#rc').focus(); return; }
+    if (!name && !watch) { $('#err').textContent = tr('先輸入名字，大家才知道你是誰', 'Enter your name first, so others know who you are'); $('#nm').focus(); return; }
     snd('tap'); enterRoom(newSession(host, room, name, watch));
   }
+  langOn(() => { const n = $('#nm').value, r = $('#rc') ? $('#rc').value : ''; nameScreen(host, code); $('#nm').value = n; if ($('#rc')) $('#rc').value = r; });
   $('#f').onsubmit = e => { e.preventDefault(); go(false); };
   on('#wt', () => go(true)); on('#re', () => enterRoom(s));
   on('#bk', () => { try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {} home(); });
@@ -1800,6 +1852,8 @@ document.addEventListener('visibilitychange', wakeUp);
 window.addEventListener('online', wakeUp);
 
 (function boot() {
+  let l = ''; try { l = localStorage.getItem('bridge-lang'); } catch (e) {}
+  setLang(l);
   const h = location.hash.slice(1), link = /^\d{6}$/.test(h), s = readSession('sessionStorage');
   if (s && (!link || s.code === h)) enterRoom(s); // 同一個分頁重新整理：直接回到原本的座位
   else if (link) nameScreen(false, h);
