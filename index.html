@@ -216,8 +216,8 @@ var qrcode=(function(){var P=function(x,w){var g=236,l=17,n=x,s=O[w],t=null,r=0,
 // └──────────────────────────────────────────────┘
 let TITLE = '天橋上的工力之王';
 const BETA = ''; // 遊戲名字；測試版標示（正式版清空）
-const VERSION = 12, UPDATED = '12/29';    // 每次更新就加 1，首頁會顯示
-let NEWS = '計算報告、技能整局一次';
+const VERSION = 13, UPDATED = '12/29';    // 每次更新就加 1，首頁會顯示
+let NEWS = '拿掉安全獎';
 const ROUNDS = 3;                       // 蓋幾個回合
 const LOAD = { 4: 65, 5: 70 };          // 卡車重量（kN）：4 人局、5 人局
 const MATS = {                          // 材料。t 抗拉極限、c 抗壓極限（kN）
@@ -243,8 +243,7 @@ const JOBS = {                          // 職業和技能卡。aim 要選的目
   order: { job: '採購',   card: '指定進料', aim: 'who',  tip: '選一個人，他下次只抽得到鋼樑。' },
   extra: { job: '調度員', card: '加班',     aim: 'who',  tip: '選一個人（可以是自己），他這回合可以多蓋一根。' }
 };
-const SAFE = 1.1;                       // 安全獎：橋撐住而且安全係數達到這個值，工地主任加分
-const SCORE = { hold: 1, fall: 3, right: 1, clean: 1, safe: 1 }; // 計分：橋撐住每個工人、橋垮了內鬼、每輪投對內鬼、內鬼一輪沒被投
+const SCORE = { hold: 1, fall: 3, right: 1, clean: 1 }; // 計分：橋撐住每個工人、橋垮了內鬼、每輪投對內鬼、內鬼一輪沒被投
 const QUICK = [ // 聊天室的快速訊息：中文、英文
   ['我三張都是生鏽樑', 'All 3 of mine were rusty'], ['我放的是好材料', 'I used good material'], ['先補 ★ 的格子', 'Fix the ★ slots first'],
   ['這格很可疑', 'That slot is suspicious'], ['不是我', 'Not me'], ['相信我', 'Trust me']
@@ -262,7 +261,7 @@ const BROKERS = window.BS_BROKERS || [
 let LANG = 'zh';
 function tr(zh, en) { return LANG === 'en' ? en : zh; }
 const EN = { // 材料、職業的英文；[名字, 說明]
-  title: 'The Statics King on the Skywalk', news: 'calculation report, one skill use per game',
+  title: 'The Statics King on the Skywalk', news: 'safety bonus removed',
   steel: ['Steel beam', 'T 70  C 70'], cable: ['Cable', 'T 70  C 30'], rust: ['Rusty beam', 'T 20  C 20'],
   xray: ['Inspector', 'X-ray', 'Pick a slot and see what it is made of. Only you see the result.'],
   calc: ['Engineer', 'Load check', 'See which slot would break first if the truck crossed now. Only you see the result.'],
@@ -536,7 +535,7 @@ function dialog(h) { closeD(); var d = document.createElement('div'); d.classNam
 function closeD() { var d = $('.dlg'); if (d) d.remove(); }
 function RULES() { return tr('<ol><li>輪到你時抽 3 張材料，選 1 張蓋上橋。</li><li>大家看得到<b>誰蓋了哪裡</b>，看不到用了<b>什麼材料</b>。</li><li>每回合結束會公布用了幾根生鏽樑。全隊投票決定<b>公費鋼樑</b>補在哪一格，那一格原本的材料會<b>當場公開</b>。平常補 1 根，最後一回合補 2 根。</li><li>投票選一個人停工一回合。</li><li>3 回合後指認內鬼。抓對了，他蓋的會換成鋼樑，然後卡車上橋。</li></ol><p><b>鋼樑</b>能拉能壓；<b>鋼索</b>只適合受拉；<b>生鏽樑</b>都很弱。同一格玩家最多蓋 ', '<ol><li>On your turn, draw 3 materials and build 1 of them on the bridge.</li><li>Everyone sees <b>who built where</b>, but not <b>what material</b> it was.</li><li>After each round you learn how many rusty beams were used. The team votes on where to add one free <b>team steel</b>, and everything already in that slot is <b>shown to everyone</b>. In the last round it adds 2 instead of 1.</li><li>Vote for one player to sit out the next round.</li><li>After 3 rounds, vote for the saboteur. If you are right, their beams are swapped for steel. Then the truck crosses.</li></ol><p><b>Steel beams</b> take tension and compression. <b>Cables</b> only take tension. <b>Rusty beams</b> are weak both ways. Players can build up to ') + FULL + tr(' 根，會一起分擔。工人也有約 ', ' beams in one slot, and those share the load. Even a worker has about a ') + JUNK + tr('% 的機率 3 張全是生鏽樑。</p><p>橋上有 4 根<b>零力桿</b>，受力是 0，蓋了等於白蓋。遊戲不會告訴你是哪 4 根，請自己找出來。</p>', '% chance of drawing 3 rusty beams.</p><p>The bridge has 4 <b>zero-force members</b>. They carry no load, so building there is a waste. The game will not tell you which 4. Find them yourself.</p>'); }
 function KEYRULE() { return tr('<b>隱藏關鍵梁</b><p>受力最大的 4 格（標 ★）中，隨機 1 格是關鍵梁，只有內鬼知道是哪格。它一斷，整座橋就垮。</p><ul class="jobs"><li>先放了生鏽樑：要補 ', '<b>The hidden key beam</b><p>One of the 4 most loaded slots (marked ★) is the key beam, picked at random. Only the saboteur knows which. If it breaks, the whole bridge falls.</p><ul class="jobs"><li>First beam there is rusty: it takes ') + RESCUE + tr(' 根公費鋼樑才救得回來。</li><li>先放了好材料：要再放 ', ' team steels to save it.</li><li>First beam there is good: it takes ') + RESCUE + tr(' 根生鏽樑才會壞，偷鋸也算 1 根。</li><li>最後就算抓到內鬼，關鍵梁也不會換成鋼樑。</li></ul>', ' more rusty beams to ruin it. A sawn beam counts as 1.</li><li>Even if you catch the saboteur, the key beam is not swapped for steel.</li></ul>'); }
-function SCORERULE() { return tr('<b>計分</b><ul class="jobs"><li>橋撐住：每個工人 +', '<b>Scoring</b><ul class="jobs"><li>Bridge holds: every worker +') + SCORE.hold + tr('</li><li><b>安全獎</b>：橋撐住，而且整座橋的安全係數達到 ', '</li><li><b>Safety bonus</b>: the bridge holds with a safety factor of at least ') + SAFE + tr('，工地主任再 +', ': site manager +') + SCORE.safe + tr('</li><li>橋垮了：內鬼 +', '</li><li>Bridge falls: saboteur +') + SCORE.fall + tr('</li><li>每輪投對內鬼：那位工人 +', '</li><li>Each round you vote for the saboteur: you +') + SCORE.right + tr('</li><li>內鬼某一輪完全沒被投：內鬼 +', '</li><li>Each round nobody votes for the saboteur: saboteur +') + SCORE.clean + tr('</li></ul><p>總分要<b>高於</b>工地主任（莊家）才算贏，<b>同分算莊家贏</b>。可以好幾個人同時贏。分數等遊戲結束才公布。</p>', '</li></ul><p>You win only if your total is <b>higher</b> than the site manager\'s (the host). <b>A tie counts as a win for the host.</b> Several players can win at once. Scores are shown only at the end.</p>'); }
+function SCORERULE() { return tr('<b>計分</b><ul class="jobs"><li>橋撐住：每個工人 +', '<b>Scoring</b><ul class="jobs"><li>Bridge holds: every worker +') + SCORE.hold + tr('</li><li>橋垮了：內鬼 +', '</li><li>Bridge falls: saboteur +') + SCORE.fall + tr('</li><li>每輪投對內鬼：那位工人 +', '</li><li>Each round you vote for the saboteur: you +') + SCORE.right + tr('</li><li>內鬼某一輪完全沒被投：內鬼 +', '</li><li>Each round nobody votes for the saboteur: saboteur +') + SCORE.clean + tr('</li></ul><p>總分要<b>高於</b>工地主任（莊家）才算贏，<b>同分算莊家贏</b>。可以好幾個人同時贏。分數等遊戲結束才公布。</p>', '</li></ul><p>You win only if your total is <b>higher</b> than the site manager\'s (the host). <b>A tie counts as a win for the host.</b> Several players can win at once. Scores are shown only at the end.</p>'); }
 function bossLine(i) { return '<p>' + (i === bossOf(G) ? tr('你是工地主任（莊家），大家都知道你是工人', 'You are the site manager (the host). Everyone knows you are a worker') : esc(G.names[bossOf(G)]) + tr(' 是工地主任（莊家），一定是工人', ' is the site manager (the host) and is always a worker')) + '</p>'; }
 function jobList() { return tr('<b>職業和技能卡</b><p>每個人隨機抽一個公開的職業，跟是不是內鬼無關。輪到你時，蓋橋前可以先用技能，<b>每人整局只能用一次</b>。</p><ul class="jobs">', '<b>Jobs and skill cards</b><p>Everyone gets a random job that all players can see. It says nothing about who the saboteur is. On your turn you may use your skill before building, but <b>only once per game</b>.</p><ul class="jobs">') + Object.keys(JOBS).map(function (k) { var j = JOBS[k]; return '<li><b>' + j.job + tr('</b>：', '</b>: ') + j.card + '<br>' + j.tip + '</li>'; }).join('') + tr('</ul><p>內鬼一定抽得到生鏽樑，還多一個專屬技能<b>偷鋸</b>：整局 ', '</ul><p>The saboteur always draws at least one rusty beam and also has a special skill, <b>Saw</b>: ') + SAW + tr(' 次，把一根桿件鋸到快斷。偷鋸不佔用技能次數，可以跟職業技能一起用。每回合結束會公布有沒有人動手腳。</p>', ' time per game, cut a beam almost through. It does not use up the job skill, and both can be used on the same turn. After each round everyone is told if something was sawn.</p>'); }
 function moreRules(cards) { return specCard() + RULES() + '<div class="note">' + KEYRULE() + '</div><div class="note">' + SCORERULE() + '</div>' + (cards ? '<div class="note">' + jobList() + '</div>' : ''); }
@@ -738,7 +737,7 @@ function collapse(T, done) {
 
 /* ---- 結果頁 ---- */
 function pointsOf(i, ok) { // 這個人的分數和理由
-  var a = i === G.spy ? [[!ok, tr('橋垮了', 'bridge fell'), SCORE.fall], [G.clean, G.clean + tr(' 輪沒被投', ' round(s) without a vote'), G.clean * SCORE.clean]] : [[ok, tr('橋撐住', 'bridge held'), SCORE.hold], [i === bossOf(G) && ok && G.T.sf >= SAFE, tr('安全獎', 'safety bonus'), SCORE.safe], [G.right[i], tr('投對 ', '') + G.right[i] + tr(' 次', ' right vote(s)'), G.right[i] * SCORE.right]];
+  var a = i === G.spy ? [[!ok, tr('橋垮了', 'bridge fell'), SCORE.fall], [G.clean, G.clean + tr(' 輪沒被投', ' round(s) without a vote'), G.clean * SCORE.clean]] : [[ok, tr('橋撐住', 'bridge held'), SCORE.hold], [G.right[i], tr('投對 ', '') + G.right[i] + tr(' 次', ' right vote(s)'), G.right[i] * SCORE.right]];
   a = a.filter(function (x) { return x[0]; });
   return { sum: a.reduce(function (s, x) { return s + x[2]; }, 0), why: a.map(function (x) { return x[1] + ' +' + x[2]; }) };
 }
@@ -879,7 +878,7 @@ function forceSVG(f) { // 整座橋的受力圖，直接標數字
   var p = NODES.map(function (_, i) { return px(i); }), s = scene({ stress: { F: f.F, c: f.c }, truck: [OX + f.x * U, OY - 3, 0], nums: true });
   return s;
 }
-function safetyText() { var T = G.T; return T.sf.toFixed(2) + (T.ok && T.sf >= SAFE ? tr('，達到 ', ', reached ') + SAFE + tr('，工地主任得安全獎 +', ', so the site manager gets the safety bonus +') + SCORE.safe : ''); }
+function safetyText() { return G.T.sf.toFixed(2); }
 // 結果頁的摘要表
 function reportCard() {
   var T = G.T;
@@ -967,7 +966,7 @@ function lateNote(i) { // 他監視的人比他晚蓋，結果開會前才給他
 function meeting() {
   for (var w = 0; w < G.n; w++) if (L.notes[w].length > L.told[w]) { lateNote(w); return; }
   var sel = -1, sec = TIME;
-  show(bar(tr('第 ', 'Meeting ') + (G.round + 1) + tr(' 回合會議', '')) + tr('<div class="split"><div class="scene crop" id="sc"></div><div class="panel"><div class="note big">這回合用了 ', '<div class="split"><div class="scene crop" id="sc"></div><div class="panel"><div class="note big">Rusty beams this round: ') + G.log[G.round] + tr(' 根生鏽樑</div><p>', '</div><p>') + esc(clueText()) + stableText() + tr('</p><p><b>一起投票：公費鋼樑要補在哪一格？</b>點票最多的那格。那一格原本的材料會當場公開。<span id="t"></span></p>', '</p><p><b>Vote together: where should the team steel go?</b> Tap the slot with the most votes. Everything already there is shown to everyone. <span id="t"></span></p>') + hintKey() + tr('<div class="sp"></div><div class="dock"><p id="msg"></p><button class="go" id="ok" disabled>補上公費鋼樑</button></div></div></div>', '<div class="sp"></div><div class="dock"><p id="msg"></p><button class="go" id="ok" disabled>Add the team steel</button></div></div></div>'));
+  show(bar(tr('第 ', 'Meeting ') + (G.round + 1) + tr(' 回合會議', '')) + tr('<div class="split"><div class="scene crop" id="sc"></div><div class="panel"><div class="note big">這回合用了 ', '<div class="split"><div class="scene crop" id="sc"></div><div class="panel"><div class="note big">Rusty beams this round: ') + G.log[G.round] + tr(' 根生鏽樑</div>', '</div>') + twoSteel() + '<p>' + esc(clueText()) + stableText() + tr('</p><p><b>一起投票：公費鋼樑要補在哪一格？</b>點票最多的那格。那一格原本的材料會當場公開。<span id="t"></span></p>', '</p><p><b>Vote together: where should the team steel go?</b> Tap the slot with the most votes. Everything already there is shown to everyone. <span id="t"></span></p>') + hintKey() + tr('<div class="sp"></div><div class="dock"><p id="msg"></p><button class="go" id="ok" disabled>補上公費鋼樑</button></div></div></div>', '<div class="sp"></div><div class="dock"><p id="msg"></p><button class="go" id="ok" disabled>Add the team steel</button></div></div></div>'));
   function draw() { $('#sc').innerHTML = scene({ hint: true, sel: sel }); $('#msg').textContent = sel < 0 ? '' : tr('補在 ', 'Add it to ') + slotName(sel) + builders(sel); $('#ok').disabled = sel < 0; }
   $('#sc').onclick = function (e) { var s = nearest(e, $('#sc svg')); if (s < 0) return; sel = s; snd('tap'); draw(); };
   draw(); on('#menu', menu);
@@ -1851,7 +1850,7 @@ const SCREEN = {
   steel: {
     mount(v) {
       if (v.picks[R.me] !== undefined) R.pick = v.picks[R.me];
-      show(top3(tr('第 ', 'Meeting ') + (v.round + 1) + tr(' 回合會議', '')) + tr('<div class="split"><div class="scene crop" id="sc"></div><div class="panel"><div class="note big">這回合用了 ', '<div class="split"><div class="scene crop" id="sc"></div><div class="panel"><div class="note big">Rusty beams this round: ') + v.log[v.round] + tr(' 根生鏽樑</div><p>', '</div><p>') + esc(clueText()) + stableText() + tr('</p><p><b>公費鋼樑要補在哪一格？</b>點橋投票，票多的補上，那一格原本的材料會當場公開。</p>', '</p><p><b>Where should the team steel go?</b> Tap the bridge to vote. The slot with the most votes gets it, and everything already there is shown to everyone.</p>') + hintKey() + '<div class="sp"></div>' + PEEK() + (R.me < 0 ? '' : '<div class="dock"><p id="msg" aria-live="polite"></p><button class="go" id="ok" disabled></button></div>') + '</div></div>');
+      show(top3(tr('第 ', 'Meeting ') + (v.round + 1) + tr(' 回合會議', '')) + tr('<div class="split"><div class="scene crop" id="sc"></div><div class="panel"><div class="note big">這回合用了 ', '<div class="split"><div class="scene crop" id="sc"></div><div class="panel"><div class="note big">Rusty beams this round: ') + v.log[v.round] + tr(' 根生鏽樑</div>', '</div>') + twoSteel() + '<p>' + esc(clueText()) + stableText() + tr('</p><p><b>公費鋼樑要補在哪一格？</b>點橋投票，票多的補上，那一格原本的材料會當場公開。</p>', '</p><p><b>Where should the team steel go?</b> Tap the bridge to vote. The slot with the most votes gets it, and everything already there is shown to everyone.</p>') + hintKey() + '<div class="sp"></div>' + PEEK() + (R.me < 0 ? '' : '<div class="dock"><p id="msg" aria-live="polite"></p><button class="go" id="ok" disabled></button></div>') + '</div></div>');
       on('#menu', roomMenu); peek(); buzz(60);
       if (R.me < 0) return;
       $('#sc').onclick = e => { const s = nearest(e, $('#sc svg')); if (s < 0) return; R.pick = s; R.lock = false; snd('tap'); send({ t: 'steel', s, ok: false }); SCREEN.steel.update(R.view); };
